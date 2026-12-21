@@ -21,9 +21,10 @@
   const stage = document.createElement('div'); stage.className = 'map-stage';
   const pin = document.createElement('div'); pin.id = 'mapCenterPin'; pin.className = 'map-center-pin'; pin.setAttribute('aria-hidden', 'true');
   const confirm = document.createElement('button'); confirm.id = 'mapConfirmPoint'; confirm.className = 'map-confirm'; confirm.type = 'button'; confirm.textContent = '中央のピンを目的地にする';
+  const cancel = document.createElement('button'); cancel.id = 'mapCancelPoint'; cancel.className = 'map-cancel'; cancel.type = 'button'; cancel.textContent = '← やめて戻る'; cancel.hidden = true;
   const retry = document.createElement('button'); retry.id = 'mapRetry'; retry.type = 'button'; retry.className = 'map-retry'; retry.textContent = '地図を再読み込み'; retry.hidden = true;
   const tileStatus = document.createElement('div'); tileStatus.id = 'mapTileStatus'; tileStatus.className = 'map-tile-status'; tileStatus.textContent = '地図を読み込み中…';
-  stage.append($('tripMap'), pin, $('mapHint'), $('mapLocate'), confirm, retry, tileStatus);
+  stage.append($('tripMap'), pin, $('mapHint'), $('mapLocate'), confirm, cancel, retry, tileStatus);
   const baseSelect=document.createElement('select');baseSelect.id='mapBasemap';baseSelect.setAttribute('aria-label','背景地図を切り替え');baseSelect.innerHTML='<option value="osm">通常地図（OSM）</option><option value="photo">写真地図（航空写真）</option>';stage.append(baseSelect);
   const mapExpand=document.createElement('button');mapExpand.id='mapExpandPreview';mapExpand.type='button';mapExpand.textContent='地図を確認・変更 ↗';stage.append(mapExpand);
   stage.querySelector('#mapLocate').textContent = '◎ 現在地';
@@ -42,9 +43,9 @@
   const staySuggestion=sheet.querySelector('.stay-suggestion'),timeRow=sheet.querySelector('#mapStay').closest('.row');
   const tripSettings=document.createElement('section');tripSettings.id='mapTripSettings';tripSettings.className='map-trip-settings';tripSettings.tabIndex=-1;tripSettings.setAttribute('aria-labelledby','mapTripSettingsTitle');
   const settingsHeading=document.createElement('div');settingsHeading.className='map-trip-settings-heading';settingsHeading.innerHTML='<span aria-hidden="true">③</span><div><h3 id="mapTripSettingsTitle">滞在・休憩時間を調整</h3><p>運転時間に足す時間です。予定に合わせて変更できます。</p></div>';
-  staySuggestion.before(tripSettings);tripSettings.append(settingsHeading,timeRow,staySuggestion);
+  staySuggestion.before(tripSettings);const stopsBox=document.createElement('section');stopsBox.id='mapStops';stopsBox.className='map-stops';stopsBox.setAttribute('aria-label','行き先と経由地');tripSettings.before(stopsBox);tripSettings.append(settingsHeading,timeRow,staySuggestion);
   const carSettings=document.createElement('section');carSettings.className='map-car-settings';carSettings.id='mapCarSettings';carSettings.setAttribute('aria-labelledby','mapCarSettingsTitle');
-  carSettings.innerHTML='<div class="map-trip-settings-heading"><span aria-hidden="true">④</span><div><h3 id="mapCarSettingsTitle">車種・料金プランを選ぶ</h3><p>選んだ内容は、下の料金にすぐ反映されます。</p></div></div><div class="field"><label for="mapCompany">見積もりする会社</label><select id="mapCompany"><option value="compare">3社を比較</option><option value="mitsui">三井のカーシェアーズ</option><option value="times">タイムズカー</option><option value="orix">オリックスカーシェア</option></select></div><div class="field"><label for="mapVehicle">車種・プラン</label><select id="mapVehicle"></select></div><div id="mapVehiclePhotos" class="map-vehicle-photos"></div><p id="mapVehicleNote" class="muted hint"></p><details class="map-car-advanced"><summary>料金クラス・会員プランを細かく設定</summary><div id="mapCarAdvancedFields"></div></details>';
+  carSettings.innerHTML='<div class="map-trip-settings-heading"><span aria-hidden="true">④</span><div><h3 id="mapCarSettingsTitle">車種・料金プランを選ぶ</h3><p>選んだ内容は、下の料金にすぐ反映されます。</p></div></div><div class="field"><label for="mapCompany">見積もりする会社</label><select id="mapCompany"><option value="compare">3社を比較</option><option value="mitsui">三井のカーシェアーズ</option><option value="times">タイムズカー</option><option value="orix">オリックスカーシェア</option></select></div><p class="map-vehicle-title" id="mapVehicleTitle">車種（写真を押して選ぶ）</p><select id="mapVehicle" hidden></select><div id="mapVehiclePhotos" class="car-grid" role="group" aria-labelledby="mapVehicleTitle"></div><p id="mapVehicleNote" class="muted hint"></p><details class="map-car-advanced"><summary>料金クラス・会員プランを細かく設定</summary><div id="mapCarAdvancedFields"></div></details>';
   tripSettings.after(carSettings);
   const footer = document.createElement('div'); footer.className = 'map-live-footer'; footer.hidden = true;
   footer.innerHTML = '<div><small id="mapLiveLabel"></small><strong id="mapLiveTotal"></strong><span id="mapLiveConditions"></span></div><button type="button" id="mapLiveResults">料金の内訳 →</button>';
@@ -55,48 +56,58 @@
   const companyNames={mitsui:'三井',times:'タイムズ',orix:'オリックス'};
   const mapCompany=$('mapCompany'),mapVehicle=$('mapVehicle'),mapVehiclePhotos=$('mapVehiclePhotos'),mapVehicleNote=$('mapVehicleNote');
   const otherCars=document.createElement('button');otherCars.type='button';otherCars.id='mapOtherCars';otherCars.className='map-other-cars';otherCars.textContent='乗りたい車がない時：車種から貸出場所を探す';otherCars.hidden=true;mapVehicleNote.after(otherCars);
-  const advancedFields=[];let vehicleSignature='',photoSignature='';
+  const advancedFields=[];let vehicleSignature='';
   for(const [sourceId,label,brand] of [['mitsuiClass','三井の車両クラス','mitsui'],['timesClass','タイムズの車両クラス','times'],['orixClass','オリックスの車両クラス','orix'],['plan','三井の会員プラン','mitsui'],['orixPlan','オリックスの会員プラン','orix']]){
     const source=$(sourceId),field=document.createElement('div');field.className='field';
     const labelNode=document.createElement('label');labelNode.htmlFor='mapCopy-'+sourceId;labelNode.textContent=label;
     const select=document.createElement('select');select.id=labelNode.htmlFor;select.innerHTML=source.innerHTML;field.append(labelNode,select);$('mapCarAdvancedFields').append(field);advancedFields.push({source,field,select,brand});
     select.addEventListener('change',()=>{if(sourceId.endsWith('Class'))setQuick(false);source.value=select.value;source.dispatchEvent(new Event('input',{bubbles:true}));syncMapPlans();});
   }
+  function drawVehicleCards(options,single){
+    mapVehiclePhotos.classList.toggle('wide',!single);
+    mapVehiclePhotos.replaceChildren(...options.map(option=>{
+      const card=document.createElement('button'),row=document.createElement('span'),strong=document.createElement('strong'),small=document.createElement('small');card.type='button';card.className='car-card';card.dataset.value=option.value;row.className='car-card-photos';
+      if(option.photos.length)for(const src of option.photos){const img=document.createElement('img');img.src=src;img.alt='';img.loading='lazy';row.append(img);}else{const none=document.createElement('span');none.className='car-photo-none';none.textContent='写真なし';row.append(none);}
+      strong.textContent=option.name;small.textContent=option.detail;card.append(row,strong,small);
+      card.addEventListener('click',()=>{mapVehicle.value=option.value;mapVehicle.dispatchEvent(new Event('change',{bubbles:true}));});return card;
+    }));
+  }
   function syncMapPlans(){
     mapCompany.value=view;
     const cards=[...document.querySelectorAll('[data-vehicle]')].filter(button=>!button.hidden);
-    const options=cards.map(button=>({value:button.dataset.vehicle,label:button.querySelector('strong')?.textContent||button.textContent,selected:button.getAttribute('aria-pressed')==='true'}));
+    const options=cards.map(button=>({value:button.dataset.vehicle,label:button.querySelector('strong')?.textContent||button.textContent,name:button.querySelector('strong')?.textContent||button.textContent,detail:[...button.children].filter(node=>node.tagName==='SPAN').map(node=>node.textContent).join(' '),photos:[...button.querySelectorAll('img[src*="assets/cars/"]')].map(img=>img.getAttribute('src')).slice(0,2),selected:button.getAttribute('aria-pressed')==='true'}));
     const cars=window.StationCars?.active()?window.StationCars.lock:null;
-    if(cars)options.splice(0,options.length,...cars.models.map((model,index)=>({value:'car:'+index,label:model.name+' · '+window.StationCars.className(cars.company,model),selected:model===cars.model})));
+    if(cars)options.splice(0,options.length,...cars.models.map((model,index)=>({value:'car:'+index,label:model.name+' · '+window.StationCars.className(cars.company,model),name:model.name,detail:window.StationCars.className(cars.company,model),photos:[window.StationCars.photo(cars.company,model)?.src].filter(Boolean),selected:model===cars.model})));
     else if(!quickMode||!options.some(option=>option.selected))options.unshift({value:'custom',label:'料金クラスを個別に設定中',selected:true});
-    const signature=JSON.stringify(options.map(({value,label})=>({value,label})));
-    if(signature!==vehicleSignature){vehicleSignature=signature;mapVehicle.replaceChildren(...options.map(option=>new Option(option.label,option.value)));}
+    const signature=JSON.stringify(options.map(({value,label,detail,photos})=>({value,label,detail,photos})));
+    if(signature!==vehicleSignature){vehicleSignature=signature;mapVehicle.replaceChildren(...options.map(option=>new Option(option.label,option.value)));drawVehicleCards(options.filter(option=>option.value!=='custom'),Boolean(cars));}
     mapVehicle.value=options.find(option=>option.selected)?.value||'custom';
+    for(const card of mapVehiclePhotos.children)card.setAttribute('aria-pressed',String(card.dataset.value===mapVehicle.value));
     for(const item of advancedFields){item.field.hidden=view!=='compare'&&view!==item.brand;item.select.value=item.source.value;[...item.select.options].forEach((option,index)=>{option.disabled=item.source.options[index]?.disabled||false;});}
     const brands=view==='compare'?['mitsui','times','orix']:[view];
     mapVehicleNote.textContent=brands.map(brand=>companyNames[brand]+'：'+$(brand+'Class').selectedOptions[0].textContent.split('｜')[0]).join(' ／ ')+(view==='compare'&&quickMode&&vehicle!=='compact'?'。オリックスは別車種の参考料金です。':'');
     const start=window.getJourneyStation?.();otherCars.hidden=!start;
+    if(mapVehicle.value==='custom')mapVehicleNote.textContent='料金クラスを個別に設定中。'+mapVehicleNote.textContent;
     if(cars)mapVehicleNote.textContent='「'+cars.name+'」にある'+cars.models.length+'車種だけを表示しています（'+cars.checked+'に公式で確認）。';
     else if(start&&view===start.company)mapVehicleNote.textContent+='。この貸出場所の車種は公式の一覧で確認できないため、全車種から選べます。';
-    const photos=brands.flatMap(brand=>(selectionPhotos(brand)||[]).map(key=>({key,...carPhotos[key]}))).filter(photo=>photo.src);
-    const nextPhotos=JSON.stringify(photos.map(photo=>photo.key));
-    if(nextPhotos!==photoSignature){photoSignature=nextPhotos;mapVehiclePhotos.replaceChildren(...[...new Map(photos.map(photo=>[photo.key,photo])).values()].slice(0,4).map(photo=>{const figure=document.createElement('figure'),img=document.createElement('img'),caption=document.createElement('figcaption');img.src=photo.src;img.alt=photo.name;img.loading='lazy';caption.textContent=photo.name;figure.append(img,caption);return figure;}));}
   }
   mapCompany.addEventListener('change',()=>{setView(mapCompany.value);syncMapPlans();});
   mapVehicle.addEventListener('change',()=>{if(mapVehicle.value==='custom')return;if(mapVehicle.value.startsWith('car:')){window.StationCars.pick(window.StationCars.lock.models[+mapVehicle.value.slice(4)]);syncMapPlans();return;}const key=mapVehicle.value;if(!quickMode)setQuick(true);chooseVehicle(key);syncMapPlans();});
   document.addEventListener('input',event=>{if(planner.open&&!carSettings.contains(event.target))syncMapPlans();});
   document.addEventListener('click',()=>{if(planner.open)syncMapPlans();});
-  let folded=true;
+  let folded=true,returnToQuote=false;
   function foldSheet(value){
     if(value&&sheet.contains(document.activeElement)&&!sheetTop.contains(document.activeElement))sheetHandle.focus({preventScroll:true});
     folded=value;dialog.classList.toggle('sheet-collapsed',value);sheetHandle.setAttribute('aria-expanded',String(!value));
-    sheetHandle.querySelector('strong').textContent=value?(dialog.dataset.mapPhase==='start'?'貸出場所を検索 ↑':'時間・補償などを入力 ↑'):'地図を大きく表示 ↓';
+    sheetHandle.querySelector('strong').textContent=value?(returnToQuote?'料金に戻る ↑':dialog.dataset.mapPhase==='start'?'貸出場所を検索 ↑':'時間・補償などを入力 ↑'):'地図を大きく表示 ↓';
     for(const child of sheet.children)if(child!==sheetTop)child.inert=value;
     if(value)sheet.scrollTop=0;
+    else if(returnToQuote){returnToQuote=false;window.showJourneyQuote();}
     window.dispatchEvent(new Event('resize'));
+    if(dialog.classList.contains('settings-ready'))window.fitJourneyRoute?.();
   }
   window.setJourneySheetExpanded=expanded=>foldSheet(!expanded);
-  window.setJourneyMapPhase=()=>{quoteRequested=false;quoteCardBox.hidden=true;if(dialog.classList.contains('settings-ready')){dialog.classList.remove('settings-ready');foldSheet(true);}};
+  window.setJourneyMapPhase=()=>{quoteRequested=false;returnToQuote=false;quoteCardBox.hidden=true;if(dialog.classList.contains('settings-ready')){dialog.classList.remove('settings-ready');foldSheet(true);}};
   mapExpand.addEventListener('click',()=>foldSheet(true));
   window.showJourneyTripSettings=()=>{
     if(!planner.open)return;
@@ -107,7 +118,7 @@
     dialog.classList.add('settings-ready');foldSheet(false);
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
       if(!planner.open||folded||dialog.dataset.mapPhase==='start')return;
-      const top=sheet.scrollTop+tripSettings.getBoundingClientRect().top-sheet.getBoundingClientRect().top-sheetTop.getBoundingClientRect().height-10;
+      const top=sheet.scrollTop+stopsBox.getBoundingClientRect().top-sheet.getBoundingClientRect().top-sheetTop.getBoundingClientRect().height-10;
       sheet.scrollTo({top:Math.max(0,top),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
       tripSettings.focus({preventScroll:true});
     }));
@@ -174,9 +185,41 @@
         if(offers)nodes.push(line('p','map-quote-none','選んだ貸出場所は'+companyNames[offers.company]+'です。'+(view==='compare'?'各社とも同じ距離として比較しています。':companyNames[view]+'で借りる時は、貸出場所も選び直してください。')));
         if(rows.length>1){const list=document.createElement('ul');for(const {brand,quote,reference} of rows){const delta=quote.total-best;list.append(row(brand,yen(quote.total),reference?'別車種の参考料金':delta?'最安より +'+yen(delta):'最安',!reference&&!delta?'lowest':''));}nodes.push(list);}
       }
+      const trip=window.getJourneyRoute?.();
+      if(trip){
+        const box=document.createElement('div'),legend=line('p','map-route-legend','');box.className='map-route-block';
+        legend.append(line('span','out','往路 約'+trip.out+(trip.vias.length?'（経由'+trip.vias.length+'か所）':'')),line('span','back','復路 約'+trip.back),line('span','','往復 '+trip.km+'km'));
+        box.append(line('h4','map-quote-sub','往復ルート'),routeBox,legend);nodes.splice(nodes.findIndex(node=>node.className==='map-quote-conditions')+1,0,box);showRouteMap(trip);
+      }
       const more=line('button','map-quote-more','料金の内訳を見る →');more.type='button';more.addEventListener('click',()=>$('mapApply').click());nodes.push(more);
       quoteCardBox.replaceChildren(...nodes);
     }catch(error){quoteCardBox.hidden=true;}
+  }
+  // 往復ルートの見本。動かない小さな地図で、押すと大きな地図に切り替わる。
+  const routeBox=document.createElement('div'),routeCanvas=document.createElement('div'),routeOpen=document.createElement('button');routeBox.className='map-route-preview';routeCanvas.className='map-route-canvas';routeCanvas.setAttribute('role','img');
+  routeOpen.type='button';routeOpen.id='mapRouteOpen';routeOpen.textContent='大きな地図で見る ⤢';routeBox.append(routeCanvas,routeOpen);
+  const enlargeRoute=()=>{returnToQuote=true;foldSheet(true);window.fitJourneyRoute?.();};
+  routeOpen.addEventListener('click',enlargeRoute);routeCanvas.addEventListener('click',event=>{if(!event.target.closest('a'))enlargeRoute();});
+  let routeMap,routeLayer,routeKey='';
+  function showRouteMap(trip){
+    routeCanvas.setAttribute('aria-label',(trip.start.stationName||trip.start.name)+'から'+trip.goal.name+'までの往復ルート'+(trip.vias.length?'（経由：'+trip.vias.map(p=>p.name).join('、')+'）':''));
+    if(!window.L){routeBox.hidden=true;return;}
+    requestAnimationFrame(()=>{
+      if(!routeBox.isConnected||quoteCardBox.hidden)return;
+      if(!routeMap){
+        routeMap=L.map(routeCanvas,{dragging:false,scrollWheelZoom:false,touchZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,zoomControl:false,zoomSnap:.25,fadeAnimation:false}).setView([trip.start.lat,trip.start.lng],10);routeLayer=L.layerGroup().addTo(routeMap);routeMap.attributionControl.setPrefix(false);
+        L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(routeMap);
+      }
+      routeMap.invalidateSize({animate:false});
+      const key=JSON.stringify([trip.start.lat,trip.start.lng,trip.goal.lat,trip.goal.lng,trip.vias.map(p=>[p.lat,p.lng]),trip.km,trip.line.length,routeCanvas.clientWidth]);if(key===routeKey)return;routeKey=key;routeLayer.clearLayers();
+      // 目的地に一番近い点で、行きと帰りに分ける。同じ道を通る所は、橙の上に青が重なる。
+      const line=trip.line.map(([lng,lat])=>[lat,lng]),scale=Math.cos(trip.goal.lat*Math.PI/180);let turn=0,least=Infinity;
+      line.forEach(([lat,lng],index)=>{const gap=((lng-trip.goal.lng)*scale)**2+(lat-trip.goal.lat)**2;if(gap<least){least=gap;turn=index;}});
+      const draw=(points,color,weight)=>{if(points.length>1)L.polyline(points,{color,weight,opacity:1,interactive:false}).addTo(routeLayer);};
+      draw(line,'#ffffff',12);draw(line.slice(turn),'#f08a24',9);draw(line.slice(0,turn+1),'#075bd8',4);
+      for(const [kind,text,point] of [...trip.vias.map((p,i)=>['via',i+1,p]),['goal','着',trip.goal],['start','出',trip.start]])L.marker([point.lat,point.lng],{icon:L.divIcon({className:'map-pin '+kind,html:text,iconSize:[28,28],iconAnchor:[14,14]}),interactive:false,keyboard:false}).addTo(routeLayer);
+      routeMap.fitBounds(L.latLngBounds([...line,[trip.start.lat,trip.start.lng],[trip.goal.lat,trip.goal.lng]]),{paddingTopLeft:[26,26],paddingBottomRight:[26,44],animate:false});
+    });
   }
   // 料金カードの最後の地図。カードを描き直しても同じ地図を使い回し、場所が変わった時だけ描き直す。
   const miniBox=document.createElement('div');miniBox.className='map-quote-mini';miniBox.setAttribute('role','region');miniBox.setAttribute('aria-label','選んだ貸出場所と近くの他社の位置');
@@ -243,7 +286,7 @@
   }
   window.refreshJourneyQuote=()=>renderQuote();
   window.setJourneyCompany=(company,point)=>{setView(company);window.StationCars?.set(point?.models?{company,id:point.stationId,name:point.stationName||point.name,models:point.models,checked:point.checked||''}:null,point?.car);syncMapPlans();};
-  otherCars.addEventListener('click',()=>{$('mapStartTab').click();foldSheet(false);window.StationMap?.focusCars?.();});
+  otherCars.addEventListener('click',()=>{$('mapStartTab').click();foldSheet(false);window.StationMap?.openCars?.();});
   window.showJourneyQuote=()=>{
     if(!planner.open)return;quoteRequested=true;renderQuote();if(quoteCardBox.hidden)return;
     requestAnimationFrame(()=>requestAnimationFrame(()=>{

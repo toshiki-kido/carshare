@@ -5,16 +5,17 @@
   const classNames={mitsui:names,times:timesNames,orix:orixNames};
   // 画面の車種ボタンと料金クラスの対応
   const presetKeys={mitsui:['compact','suv','van',null,'alphard'],times:['compact','suv','van'],orix:['compact']};
+  Object.assign(carPhotos,{'t-fit':{name:'フィット',src:'./assets/cars/t-fit.jpg'},'t-roox':{name:'ルークス',src:'./assets/cars/t-roox.jpg'},'t-mazda2':{name:'MAZDA2',src:'./assets/cars/t-mazda2.jpg'},'t-nbox':{name:'N-BOX',src:'./assets/cars/t-nbox.jpg'},'t-wagonr_smile':{name:'ワゴンRスマイル',src:'./assets/cars/t-wagonr_smile.jpg'},'t-roomy':{name:'ルーミー',src:'./assets/cars/t-roomy.jpg'},'t-cx5':{name:'CX-5',src:'./assets/cars/t-cx5.jpg'},'t-leaf':{name:'リーフ',src:'./assets/cars/t-leaf.png'},'t-serena':{name:'セレナ',src:'./assets/cars/t-serena.jpg'},'m-forester-old':{name:'フォレスター（ミドル）',src:'./assets/cars/m-forester-old.jpg'}});
   const photos={
     mitsui:{'RAV4':'m-rav4','フォレスター':'m-forester','ヤリスクロス':'m-yaris','シエンタ':'m-sienta','アルファード':'m-alphard','ハリアー':'m-harrier','NX':'m-nx','ヴォクシー':'m-voxy','ヴェゼル':'m-vezel'},
-    times:{'シエンタ':'t-sienta','CX-30':'t-cx30','C-HR':'t-chr','ヤリスクロス':'t-yariscross','ハスラー':'t-hustler','アクア':'t-aqua','ヤリス':'t-yaris','ソリオ':'t-solio','ノート e-POWER':'t-note_e-power','スイフト':'t-swift','ライズ':'t-raize','ノア':'t-noah','プリウス':'t-prius','フリード':'t-freed'},
+    times:{'シエンタ':'t-sienta','CX-30':'t-cx30','C-HR':'t-chr','ヤリスクロス':'t-yariscross','ハスラー':'t-hustler','アクア':'t-aqua','ヤリス':'t-yaris','ソリオ':'t-solio','ノート e-POWER':'t-note_e-power','スイフト':'t-swift','ライズ':'t-raize','ノア':'t-noah','プリウス':'t-prius','フリード':'t-freed','フィット':'t-fit','ルークス':'t-roox','MAZDA2':'t-mazda2','N-BOX':'t-nbox','ワゴンRスマイル':'t-wagonr_smile','ルーミー':'t-roomy','CX-5':'t-cx5','リーフ':'t-leaf','セレナ':'t-serena'},
     orix:{'ノート e-POWER':'o-note','フィット':'o-fit','ロッキー':'o-rocky'}
   };
   let lock=null,busy=false;
   const active=()=>Boolean(lock&&lock.models.length&&view===lock.company);
   const className=(company,model)=>classNames[company][model.cls]+(model.unsure?'（未確認）':'');
-  // 旧型のフォレスター（ミドル）に新型の写真を出さない。
-  const photo=(company,model)=>company==='mitsui'&&model.name==='フォレスター'&&model.cls===1?null:photos[company][model.name]||null;
+  // 旧型のフォレスター（ミドル）には旧型の写真を出す。
+  const photo=(company,model)=>company==='mitsui'&&model.name==='フォレスター'&&model.cls===1?'m-forester-old':photos[company][model.name]||null;
   const inClass=cls=>lock.models.filter(model=>model.cls===cls);
   function pick(model){
     if(!lock||!lock.models.includes(model))return;
@@ -69,5 +70,5 @@
     const list=[...models].sort((a,b)=>Math.abs(a.cls-wanted.value)-Math.abs(b.cls-wanted.value)||a.cls-b.cls),cls=list[0].cls,cars=models.filter(model=>model.cls===cls);
     return {value:cls,same:wanted.same&&cls===wanted.value&&!cars[0].unsure,car:cars.slice(0,2).map(model=>model.name).join('・')+(cars.length>2?'など':'')};
   }
-  window.StationCars={set,pick,match,className,active,get lock(){return lock;}};
+  window.StationCars={set,pick,match,className,active,photo(company,model){const key=photo(company,model);return key?carPhotos[key]:null;},get lock(){return lock;}};
 })();

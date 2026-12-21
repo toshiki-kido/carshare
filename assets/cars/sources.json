@@ -137,5 +137,65 @@
     "source": "https://share.timescar.jp/car/freed.html",
     "checked": "2026-12-18",
     "station": "https://share.timescar.jp/view/sp/station/detail.jsp?scd=T120"
+  },
+  "t-fit": {
+    "url": "https://share.timescar.jp/car/images/car_ph_fit.jpg",
+    "name": "フィット",
+    "source": "https://share.timescar.jp/car/",
+    "checked": "2026-12-21"
+  },
+  "t-roox": {
+    "url": "https://share.timescar.jp/car/images/car_ph_roox.jpg",
+    "name": "ルークス",
+    "source": "https://share.timescar.jp/car/",
+    "checked": "2026-12-21"
+  },
+  "t-mazda2": {
+    "url": "https://share.timescar.jp/car/images/car_ph_mazda2.jpg",
+    "name": "MAZDA2",
+    "source": "https://share.timescar.jp/car/",
+    "checked": "2026-12-21"
+  },
+  "t-nbox": {
+    "url": "https://share.timescar.jp/car/images/car_ph_nbox.jpg",
+    "name": "N-BOX",
+    "source": "https://share.timescar.jp/car/",
+    "checked": "2026-12-21"
+  },
+  "t-wagonr_smile": {
+    "url": "https://share.timescar.jp/car/images/car_ph_wagonr_smile.jpg",
+    "name": "ワゴンRスマイル",
+    "source": "https://share.timescar.jp/car/",
+    "checked": "2026-12-21"
+  },
+  "t-roomy": {
+    "url": "https://share.timescar.jp/car/images/car_ph_roomy.jpg",
+    "name": "ルーミー",
+    "source": "https://share.timescar.jp/car/",
+    "checked": "2026-12-21"
+  },
+  "t-cx5": {
+    "url": "https://share.timescar.jp/car/images/car_ph_cx-5.jpg",
+    "name": "CX-5",
+    "source": "https://share.timescar.jp/car/",
+    "checked": "2026-12-21"
+  },
+  "t-leaf": {
+    "url": "https://share.timescar.jp/car/images/car_ph_leaf.png",
+    "name": "リーフ",
+    "source": "https://share.timescar.jp/car/",
+    "checked": "2026-12-21"
+  },
+  "t-serena": {
+    "url": "https://share.timescar.jp/car/images/car_ph_serena.jpg",
+    "name": "セレナ",
+    "source": "https://share.timescar.jp/car/",
+    "checked": "2026-12-21"
+  },
+  "m-forester-old": {
+    "url": "https://csj-material.s3.ap-northeast-1.amazonaws.com/carimages/000153000221M.jpg",
+    "name": "フォレスター（ミドル）",
+    "source": "北海道の設置ステーションの公式詳細ページ",
+    "checked": "2026-12-21"
   }
 }
