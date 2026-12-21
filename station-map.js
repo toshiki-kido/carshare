@@ -10,7 +10,13 @@
   }).catch(error=>{dataPromise=null;throw error;}));}
   const distance=(s,c)=>Math.pow((s.lng-c.lng)*Math.cos(c.lat*Math.PI/180),2)+Math.pow(s.lat-c.lat,2);
   function search(q,center){const term=q.normalize('NFKC').toLocaleLowerCase().replace(/\s/g,'');return stations.filter(s=>enabled.has(s.company)&&(!term||(s.name+' '+(s.address||'')).normalize('NFKC').toLocaleLowerCase().replace(/\s/g,'').includes(term))).sort((a,b)=>distance(a,center)-distance(b,center));}
-  function choose(station,kind){detail.hidden=true;map.closePopup();actions[kind]({lat:station.lat,lng:station.lng,name:brands[station.company].name+' · '+station.name,stationId:station.id});}
+  function choose(station,kind){detail.hidden=true;map.closePopup();actions[kind]({lat:station.lat,lng:station.lng,name:brands[station.company].name+' · '+station.name,stationId:station.id,company:station.company,stationName:station.name});}
+  // 他社ごとに最寄りの1か所を探す。直線1.5km（徒歩約25分）より遠い時は station を null にする。
+  const NEAR_METERS=1500;
+  function nearest(company,point){return Object.keys(brands).filter(key=>key!==company).map(key=>{const found=stations.filter(s=>s.company===key).sort((a,b)=>distance(a,point)-distance(b,point))[0],meters=found?Math.sqrt(distance(found,point))*111200:Infinity;return {company:key,station:meters<=NEAR_METERS?found:null,meters};});}
+  let nearby=[];
+  function setNearby(list){nearby=list.filter(item=>item.station);schedule();}
+  function drawNearby(){for(const {company,station} of nearby){const icon=L.divIcon({className:'nearby-pin '+company,html:brands[company].symbol,iconSize:[30,30],iconAnchor:[15,15]});L.marker([station.lat,station.lng],{icon,keyboard:true,title:'近くの'+brands[company].name+' '+station.name,zIndexOffset:90,bubblingMouseEvents:false}).addTo(layer).on('click',()=>showDetails(popup(station)));}}
   function popup(station){
     const box=document.createElement('div');box.className='station-popup';
     const brand=document.createElement('small');brand.textContent=brands[station.company].name+' · 貸出ステーション';
@@ -35,7 +41,7 @@
   }
   function render(){
     if(!map||!layer||popupOpen)return;
-    layer.clearLayers();if(!visible)return;const bounds=map.getBounds().pad(.15),zoom=map.getZoom(),groups=new Map();
+    layer.clearLayers();if(!visible){drawNearby();return;}const bounds=map.getBounds().pad(.15),zoom=map.getZoom(),groups=new Map();
     for(const s of stations){if(!enabled.has(s.company)||!bounds.contains([s.lat,s.lng]))continue;const pixel=map.project([s.lat,s.lng],zoom);const cell=zoom>=17?44:zoom>=15?64:96,key=Math.floor(pixel.x/cell)+':'+Math.floor(pixel.y/cell);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(s);}
     for(const group of groups.values()){
       const first=group[0],single=group.length===1,lat=group.reduce((n,s)=>n+s.lat,0)/group.length,lng=group.reduce((n,s)=>n+s.lng,0)/group.length;
@@ -66,5 +72,5 @@
     map.on('moveend zoomend',schedule);map.on('popupopen',()=>{popupOpen=true;});map.on('popupclose',()=>{popupOpen=false;schedule();});
     try{await load();schedule();}catch(error){note.textContent=error.message+' ';const retry=document.createElement('button');retry.type='button';retry.textContent='再試行';retry.onclick=async()=>{try{await load();schedule();}catch(e){note.firstChild.textContent=e.message+' ';}};note.append(retry);}
   }
-  window.StationMap={mount,search,setVisible};
+  window.StationMap={mount,search,setVisible,nearest,setNearby};
 })();

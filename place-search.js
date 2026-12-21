@@ -88,7 +88,7 @@
   /* ---------- 同梱データ ---------- */
   let dataPromise, data;
   function load() {
-    return dataPromise || (dataPromise = fetch('./hokkaido-places.json?v=43').then(r => { if (!r.ok) throw Error('施設データを読み込めませんでした。'); return r.json(); }).then(build).catch(error => { dataPromise = null; throw error; }));
+    return dataPromise || (dataPromise = fetch('./hokkaido-places.json?v=44').then(r => { if (!r.ok) throw Error('施設データを読み込めませんでした。'); return r.json(); }).then(build).catch(error => { dataPromise = null; throw error; }));
   }
   function build(raw) {
     const places = raw.places.map(([name, read, lat, lng, type, city, weight, extra, phone]) => {

@@ -142,15 +142,49 @@
   function renderQuote(){
     quoteCardBox.hidden=!quoteRequested||$('mapApply').hidden;if(quoteCardBox.hidden)return;
     try{
-      const c=conditions(),brands=view==='compare'?comparisonBrands():[view],rows=brands.map(brand=>({brand,quote:quoteAt(c,brand,c.startMinute),reference:view==='compare'&&isReferenceQuote(brand)})).sort((a,b)=>a.reference-b.reference||a.quote.total-b.quote.total),best=rows[0].quote.total,ties=rows.filter(row=>!row.reference&&row.quote.total===best);
-      const line=(tag,className,text)=>{const node=document.createElement(tag);node.className=className;node.textContent=text;return node;};
-      const head=line('p','map-quote-head',view==='compare'?(ties.length>1?ties.map(row=>companyNames[row.brand]).join('・')+'が同額で最安':companyNames[rows[0].brand]+'が最安'):companyNames[view]+'の料金');
-      const nodes=[head,line('strong','map-quote-total',yen(best)),line('p','map-quote-conditions',$('dockConditions').textContent+($('insurance').checked?' · 追加補償込み':' · 追加補償なし'))];
-      if(rows.length>1){const list=document.createElement('ul');for(const row of rows){const item=document.createElement('li');if(!row.reference&&row.quote.total===best)item.className='lowest';const delta=row.quote.total-best;item.append(line('b','',companyNames[row.brand]),line('span','map-quote-price',yen(row.quote.total)),line('small','',row.reference?'別車種の参考料金':delta?'最安より +'+yen(delta):'最安'));list.append(item);}nodes.push(list);}
+      const c=conditions(),line=(tag,className,text)=>{const node=document.createElement(tag);node.className=className;node.textContent=text;return node;};
+      const insured=$('insurance').checked?' · 追加補償込み':' · 追加補償なし',offers=window.getJourneyOffers?.(),nodes=[];
+      const row=(brand,price,note,className='')=>{const item=document.createElement('li');item.className=className;item.append(line('b','',companyNames[brand]),line('span','map-quote-price',price),line('small','',note));return item;};
+      if(offers&&view===offers.company){
+        // 選んだ貸出場所の会社を中心に、近くの他社を並べる。
+        const own=quoteAt(c,view,c.startMinute),list=document.createElement('ul');
+        nodes.push(line('p','map-quote-head',companyNames[view]+'の料金'),line('p','map-quote-station',offers.name),line('strong','map-quote-total',yen(own.total)),line('p','map-quote-conditions',$('dockConditions').textContent+' · '+own.cls+insured));
+        const near=offers.others.filter(other=>other.station),far=offers.others.filter(other=>!other.station);
+        if(near.length){
+          nodes.push(line('h4','map-quote-sub','近くの他社で借りる場合'));
+          const found=near.map(other=>{const match=matchingClass(view,other.company);return {...other,match,quote:other.minutes>10080?null:quoteWithClass({...c,minutes:other.minutes,distance:other.km},other.company,match.value)};}).sort((x,y)=>(x.quote?.total??Infinity)-(y.quote?.total??Infinity));
+          for(const {company,station,meters,state,match,quote} of found){
+            const walk='徒歩約'+Math.max(1,Math.round(meters*1.3/80))+'分',delta=quote?quote.total-own.total:0;
+            const item=row(company,!quote||state==='loading'?'計算中…':yen(quote.total),station.name+' · '+walk,quote&&state!=='loading'&&delta<0&&match.same?'lowest':'');
+            if(quote&&state!=='loading')item.append(line('small','map-quote-delta',(delta<0?yen(-delta)+'安い':delta>0?yen(delta)+'高い':'同じ金額')+' · '+quote.cls+(match.same?'':'（別クラスの参考料金）')+(state==='failed'?' · 距離は選んだ場所と同じとして計算':'')));
+            list.append(item);
+          }
+          for(const other of far)list.append(row(other.company,'','近くにステーションがありません','far'));
+          nodes.push(list);
+        }else nodes.push(line('p','map-quote-none','近くに他社のステーションがありません。'+companyNames[view]+'の料金のみ表示しています。'));
+      }else{
+        const brands=view==='compare'?comparisonBrands():[view],rows=brands.map(brand=>({brand,quote:quoteAt(c,brand,c.startMinute),reference:view==='compare'&&isReferenceQuote(brand)})).sort((x,y)=>x.reference-y.reference||x.quote.total-y.quote.total),best=rows[0].quote.total,ties=rows.filter(item=>!item.reference&&item.quote.total===best);
+        nodes.push(line('p','map-quote-head',view==='compare'?(ties.length>1?ties.map(item=>companyNames[item.brand]).join('・')+'が同額で最安':companyNames[rows[0].brand]+'が最安'):companyNames[view]+'の料金'),line('strong','map-quote-total',yen(best)),line('p','map-quote-conditions',$('dockConditions').textContent+insured));
+        if(offers)nodes.push(line('p','map-quote-none','選んだ貸出場所は'+companyNames[offers.company]+'です。'+(view==='compare'?'各社とも同じ距離として比較しています。':companyNames[view]+'で借りる時は、貸出場所も選び直してください。')));
+        if(rows.length>1){const list=document.createElement('ul');for(const {brand,quote,reference} of rows){const delta=quote.total-best;list.append(row(brand,yen(quote.total),reference?'別車種の参考料金':delta?'最安より +'+yen(delta):'最安',!reference&&!delta?'lowest':''));}nodes.push(list);}
+      }
       const more=line('button','map-quote-more','料金の内訳を見る →');more.type='button';more.addEventListener('click',()=>$('mapApply').click());nodes.push(more);
       quoteCardBox.replaceChildren(...nodes);
     }catch(error){quoteCardBox.hidden=true;}
   }
+  // 他社では、選んだ車と同等のクラスで見積もる。北海道で同等車種を確認できない時は参考料金にする。
+  function matchingClass(from,to){
+    const keys={mitsui:mitsuiVehicle,times:timesVehicle},own=+$(from+'Class').value,preset=quickMode&&presets[keys[from]];
+    if(preset&&preset[brandKeys[from]]===own&&preset[brandKeys[to]]!==undefined)return {value:preset[brandKeys[to]],same:true};
+    if(to==='orix')return {value:0,same:own===0};
+    return {value:Math.min(own,2),same:own<=2};
+  }
+  function quoteWithClass(c,brand,cls){
+    const insured=$('insurance').checked;
+    return brand==='orix'?orixQuote(c.minutes,c.startMinute,c.distance,cls,$('orixPlan').value,insured):brand==='mitsui'?mitsuiQuote(c.minutes,c.startMinute,c.distance,cls,$('plan').value,insured):timesQuote(c.minutes,c.startMinute,c.distance,cls,insured,'auto');
+  }
+  window.refreshJourneyQuote=()=>renderQuote();
+  window.setJourneyCompany=company=>{setView(company);syncMapPlans();};
   window.showJourneyQuote=()=>{
     if(!planner.open)return;quoteRequested=true;renderQuote();if(quoteCardBox.hidden)return;
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
