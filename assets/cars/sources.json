@@ -130,5 +130,12 @@
     "url": "https://www.orix-carshare.com/wp-content/uploads/2026/03/ROCKY-scaled.webp",
     "name": "ロッキー",
     "source": "https://www.orix-carshare.com/lineup/"
+  },
+  "t-freed": {
+    "name": "フリード",
+    "src": "./assets/cars/t-freed.jpg",
+    "source": "https://share.timescar.jp/car/freed.html",
+    "checked": "2026-12-18",
+    "station": "https://share.timescar.jp/view/sp/station/detail.jsp?scd=T120"
   }
 }

@@ -1,5 +1,11 @@
 {
   "tiles": "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
   "route": "https://router.project-osrm.org/route/v1/driving/",
-  "search": "https://photon.komoot.io/api/"
+  "search": "https://photon.komoot.io/api/",
+  "addressSearch": "https://msearch.gsi.go.jp/address-search/AddressSearch",
+  "postalSearch": "https://geoapi.heartrails.com/api/json?method=searchByPostal&postal=",
+  "routeFallbacks": [
+    "https://routing.openstreetmap.de/routed-car/route/v1/driving/"
+  ],
+  "tilesAttribution": "&copy; <a href=\"https://www.openstreetmap.org/copyright\">OpenStreetMap contributors</a>"
 }

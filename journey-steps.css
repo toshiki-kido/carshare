@@ -1,0 +1,19 @@
+.fine-adjust{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:6px 0 4px;width:100%}.fine-adjust button{width:44px;min-height:44px;flex:none;border:1px solid #cdd9e8;border-radius:12px;background:#fff;color:#365b88;font-size:22px;font-weight:600;touch-action:manipulation}.fine-adjust button:disabled{opacity:.35}.fine-adjust span{font-size:10px;color:#7b8a9d;text-align:center}.slide-control{margin-top:4px}
+.journey-progress{display:flex;gap:4px;margin:0 0 8px}.journey-progress button{display:flex;align-items:center;justify-content:center;gap:6px;flex:1;border:0;border-radius:12px;min-height:44px;background:#e9eef5;color:#7d8ba0;font:inherit;font-size:12px}.journey-progress button>span{display:grid;place-items:center;border-radius:50%;width:21px;height:21px;background:#fff;font-size:11px}.journey-progress button[aria-current=step]{color:#fff;background:#3d5f88}.journey-progress button[aria-current=step]>span{background:#ffffff29}.journey-page:focus{outline:none}.journey-page{padding-bottom:12px}#journeyError{margin:14px 0}
+body[data-journey-step="1"] header,body[data-journey-step="2"] header,body[data-journey-step="1"] .nav>.segments,body[data-journey-step="2"] .nav>.segments{display:none}
+body[data-journey-step] .nav{padding-bottom:4px}body[data-journey-step="1"] .journey-page,body[data-journey-step="2"] .journey-page{padding-top:78px}
+body[data-journey-step="0"] #journeyCaption{font-size:12px;color:#60748f;flex:1}#journeyBack.journey-back{min-height:44px;background:#edf2f8;color:#526c8b;padding:8px 10px;font-size:11px;box-shadow:none;white-space:nowrap}.dockinner{gap:10px}.dock #showResult{padding:10px 15px;white-space:nowrap;font-size:13px}body[data-journey-step="1"] #results,body[data-journey-step="2"] #results{scroll-margin-top:150px}body[data-journey-step] .map-app .fine-adjust{margin-bottom:5px}
+@media(max-width:350px){.fine-adjust span{font-size:8px;white-space:nowrap}.fine-adjust button{width:40px}.dockinner{gap:7px}.dock strong{font-size:19px}.dock #showResult{font-size:12px;padding:10px}.journey-progress button{font-size:11px;gap:4px}}
+
+body[data-journey-step="3"] header,body[data-journey-step="3"] .nav>.segments{display:none}body[data-journey-step="3"] .journey-page{padding-top:78px}.journey-progress button{font-size:11px;gap:4px}.journey-progress button>span{width:18px;height:18px;flex:none}@media(max-width:350px){.journey-progress button{font-size:10px;gap:3px}.journey-progress button>span{width:16px;height:16px;font-size:10px}}
+
+/* Two screens; company tabs stay available throughout. */
+body[data-journey-step] .nav>.segments{display:flex!important}
+body[data-journey-step] header{display:none}
+body[data-journey-step="0"] .journey-page{padding-top:0}
+body[data-journey-step="1"] .journey-page{padding-top:78px}
+.journey-progress{margin:6px 0 0;gap:6px}.journey-progress button{font-size:12px;min-height:38px}.journey-progress button[aria-pressed=true]{background:#3d5f88;color:#fff}
+body[data-journey-step] #results{scroll-margin-top:240px}
+.quick-card{scroll-margin-top:165px}
+
+body[data-journey-step="0"] header{display:block;padding-top:14px;padding-bottom:12px}body[data-journey-step="0"] .journey-header h1{font-size:30px;margin:5px 0 8px}
