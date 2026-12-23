@@ -125,10 +125,10 @@
 
 .map-quote-station{font-size:13px;line-height:1.5;color:#33587e}.map-quote-sub{margin:16px 0 0!important;font-size:13px;color:#24496f}.map-quote-sub+ul{margin-top:4px}
 .map-quote li.far{background:#f7f8fa;color:#7b8b9c}.map-quote li.far b{font-weight:600}.map-quote li small.map-quote-delta{color:#2d5f93;font-weight:600}.map-quote-none{margin-top:12px!important;padding:10px 12px;border-radius:11px;background:#f3f6fa;font-size:12px;line-height:1.7;color:#54708c}
-.nearby-pin{display:grid!important;place-items:center;border-radius:50%;border:3px solid #fff;color:#fff;font-size:12px;font-weight:700;box-shadow:0 0 0 2px #173b6266,0 3px 8px #102a4b70}.nearby-pin.mitsui{background:#0061c9}.nearby-pin.times{background:#ffdc18;color:#171717}.nearby-pin.orix{background:#253c76}
+.nearby-pin{display:grid!important;place-items:center;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #173b6266,0 3px 8px #102a4b70}
 
 .map-quote-mini{height:230px;margin-top:8px;border:1px solid #c3d3e5;border-radius:13px;overflow:hidden;position:relative;z-index:0;isolation:isolate;touch-action:pan-y pinch-zoom!important;background:#ecf1f3}
-.mini-pin{display:grid!important;place-items:center;border-radius:50%;border:2px solid #fff;color:#fff;font-size:13px;font-weight:700;box-shadow:0 2px 7px #102a4b80}.mini-pin.mitsui{background:#0061c9}.mini-pin.times{background:#ffdc18;color:#171717}.mini-pin.orix{background:#253c76}.mini-pin.own{border-width:3px;font-size:15px;box-shadow:0 0 0 4px #e0483e,0 3px 9px #102a4b80}
+.mini-pin{display:grid!important;place-items:center;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 7px #102a4b80}.mini-pin.own{border-width:3px;box-shadow:0 0 0 4px #e0483e,0 3px 9px #102a4b80}
 .leaflet-tooltip.mini-label{padding:3px 7px;border:0;border-radius:7px;background:#fffffff2;color:#1d466f;font-size:11px;font-weight:700;box-shadow:0 1px 5px #102a4b55}.leaflet-tooltip.mini-label.own{color:#b32a21}.leaflet-tooltip.mini-label:before{display:none}
 
 .map-app[data-map-phase=goal].settings-ready:not(.sheet-collapsed) .map-quote-mini .leaflet-control-zoom{display:block}

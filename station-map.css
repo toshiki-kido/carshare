@@ -26,3 +26,21 @@
 .station-map-return{position:absolute;left:12px;bottom:14px;z-index:5}.station-map-return[hidden]{display:none}.station-map-return button{min-height:44px;padding:9px 15px;border:1px solid #7fa6d3;border-radius:22px;background:#fff;color:#0f4c8c;font-size:13px;font-weight:700;box-shadow:0 3px 12px #1d3a5e33}.map-app:not([data-map-phase=start]) .station-map-return{display:none}
 .map-app[data-map-phase=start].detail-open.group-open:not(.sheet-collapsed) .station-filters{display:flex}.map-app.detail-open:not(.sheet-collapsed) .station-map-return{display:none}
 .map-app[data-map-phase=start].detail-open.group-open:not(.sheet-collapsed) .map-stage>#mapBasemap,.map-app[data-map-phase=start].detail-open.group-open:not(.sheet-collapsed) .map-stage>#mapLocate{display:none}
+
+/* v54：地図の印と一覧を会社ロゴに。車種は写真付き */
+.brand-pin{border-radius:8px}
+.brand-pin.mitsui{background-color:#003d96;background-image:url(./assets/pins/mitsui.png)}.brand-pin.times{background-color:#f6d445;background-image:url(./assets/pins/times.png)}.brand-pin.orix{background-color:#123a60;background-image:url(./assets/pins/orix.png)}
+.brand-pin.mitsui,.brand-pin.times,.brand-pin.orix{background-position:center;background-size:100% 100%;background-repeat:no-repeat}
+.station-pin.brand-pin,.nearby-pin.brand-pin,.mini-pin.brand-pin{border:2px solid #fff;border-radius:9px;background-origin:padding-box;background-clip:padding-box;background-color:#fff;box-shadow:0 0 0 1px #173b6230,0 2px 6px #102a4b80}
+.nearby-pin.brand-pin{box-shadow:0 0 0 2px #173b6288,0 3px 8px #102a4b80}
+.mini-pin.brand-pin.own{border-width:3px;box-shadow:0 0 0 4px #e0483e,0 3px 9px #102a4b80}
+.station-focus.brand-pin{border-radius:12px;background-origin:padding-box;background-clip:padding-box;background-color:#fff}.station-focus.numbered.brand-pin{border-width:2px;border-radius:9px;box-shadow:0 0 0 2px #e0483e,0 3px 10px #102a4b99}
+.station-focus.numbered b,.station-mark u{position:absolute;right:-14px;top:-12px;display:grid;place-items:center;min-width:22px;height:22px;padding:0 3px;border:2px solid #fff;border-radius:12px;background:#e0483e;color:#fff;font-size:13px;font-weight:800;line-height:1;text-decoration:none;box-sizing:border-box}
+.station-mark.brand-pin{left:9px;top:11px;transform:none;width:46px;height:32px;border-radius:7px}.station-mark u{right:-9px;top:-9px}
+.station-local-results>button,.station-detail .station-group-list button{min-height:60px;padding:8px 8px 7px 66px}
+.station-local-results button .station-row-cars,.station-group-list button .station-row-cars{display:flex;flex-wrap:wrap;align-items:center;gap:3px 9px;margin-top:4px;overflow:visible;white-space:normal}
+.station-row-cars em{font-style:normal;font-size:12px;font-weight:700;color:#33587e}
+.station-local-results button .station-row-cars span,.station-group-list button .station-row-cars span{margin:0;font-size:12px;color:#3a556f}
+.station-local-results button .station-row-cars .station-row-car,.station-group-list button .station-row-cars .station-row-car{display:inline-flex;align-items:center;gap:4px;max-width:100%}
+.station-row-cars img,.station-local-results button .station-row-cars .car-photo-none,.station-group-list button .station-row-cars .car-photo-none{flex:none;width:50px;height:32px;object-fit:contain;font-size:9px;mix-blend-mode:multiply}
+.station-popup-cars p{margin:10px 0 6px;font-size:12px;font-weight:700;color:#24496f}.station-popup-cars .car-card{border-color:#dbe5f0}

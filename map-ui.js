@@ -245,7 +245,7 @@
     if(!window.L){miniBox.hidden=true;return;}
     requestAnimationFrame(async()=>{
       if(!miniBox.isConnected||quoteCardBox.hidden)return;
-      const symbols={mitsui:'三',times:'T',orix:'O'},places=[{...own,own:true},...others.map(o=>({company:o.company,name:o.station.name,lat:o.station.lat,lng:o.station.lng,meters:o.meters}))];
+      const places=[{...own,own:true},...others.map(o=>({company:o.company,name:o.station.name,lat:o.station.lat,lng:o.station.lng,meters:o.meters}))];
       if(!miniMap){
         // シートのスクロールを妨げないよう、指1本では動かさない。
         miniMap=L.map(miniBox,{dragging:false,scrollWheelZoom:false,touchZoom:true,doubleClickZoom:true,zoomControl:true,zoomSnap:.25,fadeAnimation:false}).setView([own.lat,own.lng],15);miniLayer=L.layerGroup().addTo(miniMap);
@@ -254,13 +254,13 @@
       }
       miniMap.invalidateSize();
       const nextKey=JSON.stringify(places.map(p=>[p.company,p.lat,p.lng]));if(nextKey===miniKey)return;miniKey=nextKey;miniLayer.clearLayers();
-      const pinIcon=(place,size,move)=>L.divIcon({className:'mini-pin '+place.company+(place.own?' own':''),html:symbols[place.company],iconSize:[size,size],iconAnchor:[size/2-move[0],size/2-move[1]]});
+      const TALL=1.42,pinIcon=(place,size,move)=>L.divIcon({className:'mini-pin brand-pin '+place.company+(place.own?' own':''),html:'',iconSize:[size,Math.round(size/TALL)],iconAnchor:[size/2-move[0],size/TALL/2-move[1]]});
       const placed=[],shift={top:[0,-1],bottom:[0,1],right:[1,0],left:[-1,0],topRight:[.8,-1],topLeft:[-.8,-1],bottomRight:[.8,1],bottomLeft:[-.8,1]};
       // ピンの中心から名札の中心までのずれ
-      const away=(direction,size,w,h)=>{const [x,y]=shift[direction];return [x*(y?w/2:size/2+w/2+5),y*(size/2+h/2+5)];};
+      const away=(direction,size,w,h)=>{const [x,y]=shift[direction];return [x*(y?w/2:size/2+w/2+5),y*(size/TALL/2+h/2+5)];};
       for(const place of places){
         if(!place.own)L.polyline([[own.lat,own.lng],[place.lat,place.lng]],{color:'#0b63c5',weight:3,opacity:.75,dashArray:'5 7',interactive:false}).addTo(miniLayer);
-        const size=place.own?38:32,label=document.createElement('span');label.textContent=companyNames[place.company]+(place.own?'（選択中）':' 徒歩約'+Math.max(1,Math.round(place.meters*1.3/80))+'分');
+        const size=place.own?52:43,label=document.createElement('span');label.textContent=companyNames[place.company]+(place.own?'（選択中）':' 徒歩約'+Math.max(1,Math.round(place.meters*1.3/80))+'分');
         const name=document.createElement('span');name.textContent=companyNames[place.company]+' · '+place.name;
         const marker=L.marker([place.lat,place.lng],{icon:pinIcon(place,size,[0,0]),title:companyNames[place.company]+' '+place.name,zIndexOffset:place.own?200:0}).addTo(miniLayer).bindPopup(name,{maxWidth:220});
         const tag=(direction,move=[0,0],w=0,h=0)=>marker.setIcon(pinIcon(place,size,move)).unbindTooltip().bindTooltip(label,{permanent:true,direction:'center',offset:away(direction,size,w,h).map((n,i)=>n+move[i]),className:'mini-label'+(place.own?' own':'')});
@@ -268,18 +268,21 @@
       }
       miniMap.fitBounds(L.latLngBounds(places.map(p=>[p.lat,p.lng])),{padding:[58,52],maxZoom:17,animate:false});
       // 名札の向きをすべて試し、はみ出しも重なりもない配置を選ぶ。なければ少し引いて試す。
+      // ロゴは横長なので、縦を伸ばして四角どうしの重なりとして計算する。
+      const apart=(x,y)=>Math.pow(Math.pow(Math.abs(x),8)+Math.pow(Math.abs(y),8),1/8);
       const directions=Object.keys(shift),frame=miniMap.getSize(),start=miniMap.getZoom();let best={cost:Infinity};const area=miniBox.getBoundingClientRect(),blocked=[...miniBox.querySelectorAll('.leaflet-control')].map(node=>node.getBoundingClientRect()).filter(b=>b.width).map(b=>({l:b.left-area.left-miniBox.clientLeft,r:b.right-area.left,t:b.top-area.top-miniBox.clientTop,b:b.bottom-area.top}));
       const hit=(a,b)=>Math.max(0,Math.min(a.r,b.r)-Math.max(a.l,b.l)+3)*Math.max(0,Math.min(a.b,b.b)-Math.max(a.t,b.t)+3);
       for(let step=0;step<8&&best.cost>0;step++){
         miniMap.setZoom(start-step*.25,{animate:false});
-        const real=placed.map(p=>miniMap.latLngToContainerPoint([p.place.lat,p.place.lng])),points=real.map(p=>({x:p.x,y:p.y}));
+        const real=placed.map(p=>miniMap.latLngToContainerPoint([p.place.lat,p.place.lng])),points=real.map(p=>({x:p.x,y:p.y*TALL}));
         // すぐ近くのピンは隠れないよう、選択中のピンを動かさずに少しだけ離して置く。
         for(let round=0;round<12;round++)for(let i=1;i<points.length;i++)for(let j=0;j<i;j++){
-          const need=(placed[i].size+placed[j].size)/2+5;let dx=points[i].x-points[j].x,dy=points[i].y-points[j].y,gap=Math.hypot(dx,dy);if(gap>=need)continue;
-          if(gap<1){dx=i%2?1:-1;dy=.3;gap=Math.hypot(dx,dy);}
+          const need=(placed[i].size+placed[j].size)/2+7;let dx=points[i].x-points[j].x,dy=points[i].y-points[j].y,gap=apart(dx,dy);if(gap>=need)continue;
+          if(gap<1){dx=i%2?1:-1;dy=.3;gap=apart(dx,dy);}
           points[i].x=points[j].x+dx/gap*need;points[i].y=points[j].y+dy/gap*need;
         }
-        const pins=placed.map((p,i)=>({l:points[i].x-p.size/2,r:points[i].x+p.size/2,t:points[i].y-p.size/2,b:points[i].y+p.size/2}));
+        for(const point of points)point.y/=TALL;
+        const pins=placed.map((p,i)=>({l:points[i].x-p.size/2,r:points[i].x+p.size/2,t:points[i].y-p.size/TALL/2,b:points[i].y+p.size/TALL/2}));
         for(let n=0;n<directions.length**placed.length;n++){
           const chosen=placed.map((_,i)=>directions[Math.floor(n/directions.length**i)%directions.length]);
           const boxes=placed.map((p,i)=>{const [dx,dy]=away(chosen[i],p.size,p.w,p.h),x=points[i].x+dx,y=points[i].y+dy;return {l:x-p.w/2,r:x+p.w/2,t:y-p.h/2,b:y+p.h/2};});
