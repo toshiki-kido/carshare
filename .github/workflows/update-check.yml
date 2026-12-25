@@ -1,0 +1,34 @@
+# 毎日1回、3社の公式ページを確認して、アプリのデータを自動で直す。
+# 手で動かす時：Actions →「更新チェック」→ Run workflow（「試すだけ」にすると何も書き換えない）
+name: 更新チェック
+on:
+  schedule:
+    - cron: '37 20 * * *' # 日本時間 5:37（混みやすい毎時0分を避ける）
+  push: # この仕組み自体を直した時は、試すだけを自動で1回動かす
+    branches: [main]
+    paths: ['.github/**']
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: 試すだけ（公式ページを読めるか確認し、何も書き換えない）
+        type: boolean
+        default: false
+permissions:
+  contents: write # データの更新
+  issues: write # お知らせ
+  pages: write # 公開サイトの作り直し
+concurrency:
+  group: update-check
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: bash .github/update-check/run.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          DRY: ${{ (inputs.dry || github.event_name == 'push') && '1' || '' }}
+          PUBLIC_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}

@@ -62,7 +62,7 @@
     }
     drawCarButton();schedule();
   }
-  function load(){return dataPromise||(dataPromise=fetch('./hokkaido-stations.json?v=54').then(r=>{if(!r.ok)throw Error('貸出場所のデータを読み込めませんでした。');return r.json();}).then(data=>{
+  function load(){return dataPromise||(dataPromise=fetch('./hokkaido-stations.json?v=55').then(r=>{if(!r.ok)throw Error('貸出場所のデータを読み込めませんでした。');return r.json();}).then(data=>{
     stations=data.stations.filter(s=>brands[s.company]&&Number.isFinite(s.lat)&&Number.isFinite(s.lng));
     models=data.models||[];for(const s of stations)s.models=(s.m||[]).map(i=>models[i]).filter(Boolean);checked=data.carsCheckedAt||{};drawCarButton();
     for(const [key,button] of Object.entries(buttons))button.textContent=brands[key].name+' '+stations.filter(s=>s.company===key).length;
@@ -123,13 +123,14 @@
   function nearest(company,point){return Object.keys(brands).filter(key=>key!==company).map(key=>{const found=stations.filter(s=>s.company===key).sort((a,b)=>distance(a,point)-distance(b,point))[0],meters=found?Math.sqrt(distance(found,point))*111200:Infinity;return {company:key,station:meters<=NEAR_METERS?found:null,meters};});}
   let nearby=[];
   function setNearby(list){nearby=list.filter(item=>item.station);schedule();}
-  function drawNearby(){for(const {company,station} of nearby){const icon=pinIcon('nearby-pin',company);L.marker([station.lat,station.lng],{icon,keyboard:true,title:'近くの'+brands[company].name+' '+station.name,zIndexOffset:90,bubblingMouseEvents:false}).addTo(layer).on('click',()=>showDetails(popup(station),null,station));}}
+  // ルート全体を映す引いた地図では、出発地の印に重なる他社のロゴを出さない（別の会社から出発するように見えるため）。
+  function drawNearby(){const start=window.getJourneyStation?.(),home=start&&map.getZoom()<14&&map.latLngToContainerPoint([start.lat,start.lng]);for(const {company,station} of nearby){if(home&&map.latLngToContainerPoint([station.lat,station.lng]).distanceTo(home)<30)continue;const icon=pinIcon('nearby-pin',company);L.marker([station.lat,station.lng],{icon,keyboard:true,title:'近くの'+brands[company].name+' '+station.name,zIndexOffset:90,bubblingMouseEvents:false}).addTo(layer).on('click',()=>showDetails(popup(station),null,station));}}
   function popup(station){
     const box=document.createElement('div');box.className='station-popup';
     const brand=document.createElement('small');brand.textContent=brands[station.company].name+' · 貸出ステーション';
     const name=document.createElement('strong');name.textContent=station.name;
-    const address=document.createElement('p');address.className='station-popup-address';address.textContent=station.address?'住所：'+station.address:station.area?'所在地：'+station.area+'（番地は公式で確認）':'位置は公式地図の座標です。住所は公式で確認できます。';
-    const mark=document.createElement('p');mark.className='station-popup-mark';mark.hidden=true;landmark(station,mark);
+    const address=document.createElement('p');address.className='station-popup-address';address.textContent=station.address?'住所：'+station.address+(station.approx?'（地図の位置は住所から出しためやすです。100mほどずれることがあります）':''):station.area?'所在地：'+station.area+'（番地は公式で確認）':'位置は公式地図の座標です。住所は公式で確認できます。';
+    const mark=document.createElement('p');mark.className='station-popup-mark';mark.hidden=true;if(!station.approx)landmark(station,mark);
     box.append(brand,name,address,mark);
     const cars=document.createElement('div'),carsTitle=document.createElement('p');cars.className='station-popup-cars';carsTitle.textContent=station.models?.length?'ここにある車':'ある車：公式の一覧に掲載がなく未確認です。';cars.append(carsTitle);
     if(station.models?.length){const grid=document.createElement('div');grid.className='car-grid';for(const model of station.models){const card=document.createElement('div'),strong=document.createElement('strong'),small=document.createElement('small');card.className='car-card';strong.textContent=model.name;small.textContent=window.StationCars?window.StationCars.className(station.company,model):'';card.append(modelImage(station.company,model),strong,small);grid.append(card);}cars.append(grid);}
