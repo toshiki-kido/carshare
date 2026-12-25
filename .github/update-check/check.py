@@ -504,6 +504,9 @@ def main():
         if not A.no_apply:
             s=STATE.with_suffix('.tmp');s.write_text(json.dumps(state,ensure_ascii=False),encoding='utf-8');os.replace(s,STATE)
         for i in items:print(f"[{i['level']}] {NAMES[i['company']]}: {i['title']} {i['detail'][:160]!r}")
+        if CLOUD: # 読めなかった所を、GitHub の実行結果の画面に出す
+            for i in items:
+                if i['level']=='error':print('::warning title='+NAMES[i['company']]+'：'+i['title']+'::'+i['detail'].replace('%','%25').replace('\r','').replace('\n','%0A'))
         for c,o in summary:print(NAMES[c],'／'.join(o))
         print(f'確認 {nc}件 反映 {nd}件 失敗 {ne}件 場所 {len(stations)} 時間 {time.time()-t:.0f}秒');print('書いた場所',written)
         if (fresh or nd) and not A.no_toast and not CLOUD:
