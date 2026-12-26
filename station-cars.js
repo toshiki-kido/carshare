@@ -1,10 +1,10 @@
-// 貸出場所を選んだら、その場所にある車種だけを選べるようにする。車種データは hokkaido-stations.json（各社の公式ページで確認）。
+// 貸出場所を選んだら、その場所にある車種だけを選べるようにする。車種データは stations/（各社の公式ページで確認）。
 (() => {
   'use strict';
   const $=id=>document.getElementById(id);
   const classNames={mitsui:names,times:timesNames,orix:orixNames};
   // 画面の車種ボタンと料金クラスの対応
-  const presetKeys={mitsui:['compact','suv','van',null,'alphard'],times:['compact','suv','van'],orix:['compact']};
+  const presetKeys={mitsui:['compact','suv','van',null,'alphard'],times:['compact','suv','van'],orix:['compact','suv']};
   Object.assign(carPhotos,{'t-fit':{name:'フィット',src:'./assets/cars/t-fit.jpg'},'t-roox':{name:'ルークス',src:'./assets/cars/t-roox.jpg'},'t-mazda2':{name:'MAZDA2',src:'./assets/cars/t-mazda2.jpg'},'t-nbox':{name:'N-BOX',src:'./assets/cars/t-nbox.jpg'},'t-wagonr_smile':{name:'ワゴンRスマイル',src:'./assets/cars/t-wagonr_smile.jpg'},'t-roomy':{name:'ルーミー',src:'./assets/cars/t-roomy.jpg'},'t-cx5':{name:'CX-5',src:'./assets/cars/t-cx5.jpg'},'t-leaf':{name:'リーフ',src:'./assets/cars/t-leaf.png'},'t-serena':{name:'セレナ',src:'./assets/cars/t-serena.jpg'},'m-forester-old':{name:'フォレスター（ミドル）',src:'./assets/cars/m-forester-old.jpg'}});
   const photos={
     mitsui:{'RAV4':'m-rav4','フォレスター':'m-forester','ヤリスクロス':'m-yaris','シエンタ':'m-sienta','アルファード':'m-alphard','ハリアー':'m-harrier','NX':'m-nx','ヴォクシー':'m-voxy','ヴェゼル':'m-vezel'},
@@ -15,7 +15,8 @@
   const active=()=>Boolean(lock&&lock.models.length&&view===lock.company);
   const className=(company,model)=>classNames[company][model.cls]+(model.unsure?'（未確認）':'');
   // 旧型のフォレスター（ミドル）には旧型の写真を出す。
-  const photo=(company,model)=>company==='mitsui'&&model.name==='フォレスター'&&model.cls===1?'m-forester-old':photos[company][model.name]||null;
+  const more=window.CarPhotosMore?.by||{};
+  const photo=(company,model)=>company==='mitsui'&&model.name==='フォレスター'&&model.cls===1?'m-forester-old':more[company]?.[model.name+'|'+model.cls]||photos[company][model.name]||more[company]?.[model.name]||null;
   const inClass=cls=>lock.models.filter(model=>model.cls===cls);
   function pick(model){
     if(!lock||!lock.models.includes(model))return;

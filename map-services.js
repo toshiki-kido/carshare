@@ -38,13 +38,13 @@
     }
     throw Error('経路を取得できませんでした。通信を確認して「往復ルートを再計算」を押してください。' + (lastError?.message?.includes('道路') ? ' 道路沿いの地点もお試しください。' : ''));
   }
-  // 北海道と周辺だけを検索対象にする（西,南,東,北）。
-  const area = [139.2, 41.2, 146, 45.7];
+  // 日本だけを検索対象にする（西,南,東,北）。
+  const area = [122.8, 23.9, 146, 45.7];
   const inArea = (lat, lng) => lng >= area[0] && lng <= area[2] && lat >= area[1] && lat <= area[3];
   const digits = { 〇: 0, 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
   // 「北一条西二丁目」と「北1条西2-」を同じ表記として比べる。
   function normalize(text) {
-    return String(text || '').normalize('NFKC').toLowerCase().replace(/\s/g, '').replace(/^北海道(?=.)/, '')
+    return String(text || '').normalize('NFKC').toLowerCase().replace(/\s/g, '').replace(/^(北海道|東京都|京都府|大阪府|[^都道府県市区町村]{2,3}県)(?=.)/, '')
       .replace(/([一二三四五六七八九])?十([一二三四五六七八九])?/g, (_, tens, ones) => String((tens ? digits[tens] : 1) * 10 + (ones ? digits[ones] : 0)))
       .replace(/[〇一二三四五六七八九]/g, c => digits[c])
       .replace(/[‐‑–—−ー](?=\d)/g, '-').replace(/丁目|番地の?|番/g, '-').replace(/号/g, '');
@@ -77,6 +77,7 @@
     }
     return places;
   }
+  const far = (place, center) => Math.pow((place.lng - center.lng) * Math.cos(center.lat * Math.PI / 180), 2) + Math.pow(place.lat - center.lat, 2);
   async function search(config, query, center) {
     let places = [], failure = null, addresses = addressLike(query) ? searchAddresses(config, query).catch(() => null) : null;
     const started = Date.now();
@@ -96,7 +97,7 @@
     const wanted = normalize(query), station = wanted.replace(/駅$/, '');
     const score = place => { const name = normalize(place.name); return name === wanted ? 0 : name === station ? 1 : name.startsWith(wanted) ? 2 : 3; };
     const unique = [];
-    for (const place of places.slice().sort((a, b) => score(a) - score(b))) {
+    for (const place of places.slice().sort((a, b) => score(a) - score(b) || far(a, center) - far(b, center))) {
       if (!unique.some(other => other.name === place.name && Math.abs(other.lat - place.lat) < .01 && Math.abs(other.lng - place.lng) < .01)) unique.push(place);
     }
     return unique.slice(0, 7);

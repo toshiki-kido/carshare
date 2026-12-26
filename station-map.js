@@ -4,13 +4,15 @@
   // 地図の印は会社ロゴ（assets/pins。station-map.css の .brand-pin）。
   const PIN=[46,32];
   const pinIcon=(kind,company,[w,h]=PIN,number='',move=[0,0])=>L.divIcon({className:kind+' brand-pin '+company,html:number?'<b>'+number+'</b>':'',iconSize:[w,h],iconAnchor:[w/2-move[0],h/2-move[1]]});
-  let dataPromise,stations=[],map,layer,actions,buttons={},note,detail,query='',frame,popupOpen=false,visible=true,toolbar,visibilityButton;
+  // 貸出場所は stations.js が都道府県ごとに読み込み、stations に足していく。
+  const Data=window.StationData,stations=Data.list,big=n=>n.toLocaleString('ja-JP');
+  let map,layer,actions,buttons={},note,detail,query='',frame,popupOpen=false,visible=true,toolbar,visibilityButton;
   const enabled=new Set(Object.keys(brands));
   let models=[],checked={},carFilter='',carButton,carClear,carRow,picker,pickerBody,results,showList,listButton,back=null,resume=null,focusLayer,focused=null,savedView=null,preCollapsed=false,mapReturn,groupAll=[],spotLayer,listRevision=0,onlineTimer;
   const shown=s=>enabled.has(s.company)&&(!carFilter||s.models.some(model=>model.name===carFilter));
-  const carTypes=[['軽・コンパクト',['アクア','ヤリス','ノート e-POWER','フィット','スイフト','ソリオ','ルーミー','MAZDA2','ハスラー','ワゴンRスマイル','ルークス','N-BOX']],['SUV',['ライズ','ロッキー','ヤリスクロス','ヴェゼル','C-HR','CX-30','CX-5','フォレスター','RAV4','ハリアー','NX']],['ミニバン（6人以上）',['シエンタ','フリード','ノア','ヴォクシー','セレナ','アルファード']],['セダン・電気自動車',['プリウス','リーフ']]];
+  const carTypes=[['軽・コンパクト',['アクア','ヤリス','ノート e-POWER','フィット','スイフト','ソリオ','ルーミー','MAZDA2','MAZDA3','オーラ e-POWER','ハスラー','ワゴンRスマイル','ルークス','N-BOX','N-WGN','デリカミニ','スペーシア ギア','タント','サクラ','ノート']],['SUV',['ライズ','ロッキー','クロスビー','ヤリスクロス','ヴェゼル','WR-V','フロンクス','キックス','ジムニー','C-HR','CX-3','CX-30','CX-5','カローラクロス','クロストレック','エクストレイル','フォレスター','レイバック','RAV4','ハリアー','bZ4X','NX','クラウンスポーツ']],['ミニバン（6人以上）',['シエンタ','フリード','ノア','ヴォクシー','セレナ','ステップワゴン','エルグランド','アルファード','ハイエースワゴン']],['セダン・ワゴン・スポーツ',['プリウス','シビック','カローラツーリング','レヴォーグ','クラウンクロスオーバー','WRX S4','GR86','ロードスター']],['電気自動車',['リーフ']],['荷物を運ぶ車',['NV200バネット','NV350キャラバン','スーパーキャリイ']]];
   // 選べる車種は、地図に表示中の会社にある車だけ。
-  const carStations=name=>stations.filter(s=>enabled.has(s.company)&&s.models.some(model=>model.name===name));
+  const carModels=name=>models.filter(model=>model.name===name&&enabled.has(model.company)),carCount=name=>carModels(name).reduce((sum,model)=>sum+model.n,0);
   function carPhoto(name){for(const model of models.filter(model=>model.name===name&&enabled.has(model.company)).sort((a,b)=>b.cls-a.cls)){const found=window.StationCars?.photo(model.company,model);if(found)return found;}return null;}
   function carImage(name){const found=carPhoto(name);if(!found){const box=document.createElement('span');box.className='car-photo-none';box.textContent='写真なし';return box;}const img=document.createElement('img');img.src=found.src;img.alt='';img.loading='lazy';return img;}
   // 貸出場所にある車の写真。同じ車名でも、その場所の会社・クラスの写真を使う。
@@ -27,19 +29,19 @@
   }
   function carGroups(){
     const known=new Set(carTypes.flatMap(type=>type[1])),rest=[...new Set(models.map(model=>model.name))].filter(name=>!known.has(name));
-    return [...carTypes,['その他',rest]].map(([label,list])=>[label,list.map(name=>({name,found:carStations(name)})).filter(item=>item.found.length)]).filter(([,list])=>list.length);
+    return [...carTypes,['その他',rest]].map(([label,list])=>[label,list.map(name=>({name,count:carCount(name)})).filter(item=>item.count)]).filter(([,list])=>list.length);
   }
   function drawCarButton(){
     if(!carButton)return;carRow.classList.toggle('on',Boolean(carFilter));carClear.hidden=!carFilter;
-    const text=document.createElement('span');text.textContent=carFilter?carFilter+'（'+carStations(carFilter).length+'か所）':'写真から車種を選ぶ';carButton.replaceChildren(...(carFilter?[carImage(carFilter)]:[]),text);
+    const text=document.createElement('span');text.textContent=carFilter?carFilter+'（全国'+big(carCount(carFilter))+'か所）':'写真から車種を選ぶ';carButton.replaceChildren(...(carFilter?[carImage(carFilter)]:[]),text);
   }
   function drawPicker(){
     const on=Object.keys(brands).filter(key=>enabled.has(key)).map(key=>brands[key].name),lead=document.createElement('p');lead.className='car-picker-lead';
-    lead.textContent=!on.length?'地図に表示中の会社がありません。地図の上の会社ボタンを押して表示してください。':!stations.length?'車種を読み込み中です。少し待ってから開き直してください。':on.length===3?'北海道のステーションで確認できた車です。':'地図に表示中の'+on.join('・')+'にある車だけを出しています。';
+    lead.textContent=!on.length?'地図に表示中の会社がありません。地図の上の会社ボタンを押して表示してください。':!models.length?'車種を読み込み中です。少し待ってから開き直してください。':on.length===3?'全国のステーションで確認できた車です。選ぶと、近い順に表示します。':'地図に表示中の'+on.join('・')+'にある車だけを出しています。';
     pickerBody.replaceChildren(lead);
     for(const [label,list] of carGroups()){
       const title=document.createElement('h4'),grid=document.createElement('div');title.textContent=label;grid.className='car-grid';
-      for(const {name,found} of list){const button=document.createElement('button'),strong=document.createElement('strong'),small=document.createElement('small');button.type='button';button.className='car-card';button.dataset.car=name;button.setAttribute('aria-pressed',String(name===carFilter));strong.textContent=name;const count=document.createElement('span');count.textContent=found.length+'か所';small.append([...new Set(found.map(s=>brands[s.company].name))].join('・')+' ',count);button.append(carImage(name),strong,small);button.onclick=()=>{closePicker();setCar(name);};grid.append(button);}
+      for(const {name,count:places} of list){const button=document.createElement('button'),strong=document.createElement('strong'),small=document.createElement('small');button.type='button';button.className='car-card';button.dataset.car=name;button.setAttribute('aria-pressed',String(name===carFilter));strong.textContent=name;const count=document.createElement('span');count.textContent=big(places)+'か所';small.append([...new Set(carModels(name).map(model=>brands[model.company].name))].join('・')+' ',count);button.append(carImage(name),strong,small);button.onclick=()=>{closePicker();setCar(name);};grid.append(button);}
       pickerBody.append(title,grid);
     }
   }
@@ -53,7 +55,7 @@
   }
   // 会社の表示を切り替えた時。選んでいた車が表示中の会社にない場合は解除して知らせる。
   function companiesChanged(){
-    const lost=carFilter&&stations.length&&!carStations(carFilter).length?carFilter:'';
+    const lost=carFilter&&models.length&&!carCount(carFilter)?carFilter:'';
     if(lost){carFilter='';window.setJourneySheetExpanded?.(true);const text=document.createElement('small');text.setAttribute('role','status');text.textContent='「'+lost+'」は表示中の会社にないため、車種の選択を解除しました。';results.replaceChildren(text);openList(false);results.hidden=false;}
     else{
       // 拡大して表示している塊・場所にも、会社の表示を反映する。
@@ -62,14 +64,38 @@
     }
     drawCarButton();schedule();
   }
-  function load(){return dataPromise||(dataPromise=fetch('./hokkaido-stations.json?v=55').then(r=>{if(!r.ok)throw Error('貸出場所のデータを読み込めませんでした。');return r.json();}).then(data=>{
-    stations=data.stations.filter(s=>brands[s.company]&&Number.isFinite(s.lat)&&Number.isFinite(s.lng));
-    models=data.models||[];for(const s of stations)s.models=(s.m||[]).map(i=>models[i]).filter(Boolean);checked=data.carsCheckedAt||{};drawCarButton();
-    for(const [key,button] of Object.entries(buttons))button.textContent=brands[key].name+' '+stations.filter(s=>s.company===key).length;
-    note.textContent=data.checkedAt+'確認・全'+stations.length+'か所。空車は公式で確認。';return data;
-  }).catch(error=>{dataPromise=null;throw error;}));}
+  let waiting=0,failed=null,rough=false,retryButton=null;
+  function drawNote(){
+    const index=Data.index;if(!note||!index)return;
+    retryButton.hidden=!failed||!visible;
+    if(failed){const retry=document.createElement('button');retry.type='button';retry.textContent='再試行';retry.onclick=()=>fetchArea(failed);note.replaceChildren('この地域の貸出場所を読み込めませんでした。',retry);return;}
+    note.textContent=waiting?'貸出場所を読み込み中…':(rough?'数字を押すと近づけます。':'')+index.checkedAt+'確認・全国'+big(Object.values(index.total).reduce((a,b)=>a+b,0))+'か所。空車は公式で確認。';
+  }
+  function load(){return Data.open().then(index=>{
+    models=index.models;checked=index.carsCheckedAt||{};drawCarButton();
+    for(const [key,button] of Object.entries(buttons))button.textContent=brands[key].name+' '+big(index.total[key]);
+    drawNote();return index;
+  });}
+  function fetchArea(codes){waiting++;failed=null;drawNote();return Data.load(codes).catch(()=>{failed=codes;}).finally(()=>{waiting--;drawNote();});}
+  // 地図に映っている都道府県の貸出場所を読み込む。広い範囲を見ている時は、数の多い地域は近づいてから読み込む。
+  const NEAR_ZOOM=11,FEW=4000;
+  function viewCodes(){const b=map.getBounds();return Data.inside(b.getSouth(),b.getWest(),b.getNorth(),b.getEast());}
+  function loadView(){
+    if(!map||!Data.index||!visible)return;const codes=viewCodes();
+    if(map.getZoom()<NEAR_ZOOM&&Data.count(codes)>FEW)return;
+    const want=codes.filter(code=>!Data.ready(code));if(want.length)fetchArea(want);
+  }
+  // 次に開いた時は、最後に見ていた所から始める。
+  function keepView(){if(!visible||focused)return;const c=map.getCenter();try{localStorage.setItem('carshare-last-view',JSON.stringify([+c.lat.toFixed(4),+c.lng.toFixed(4),map.getZoom()]));}catch(e){}}
   const distance=(s,c)=>Math.pow((s.lng-c.lng)*Math.cos(c.lat*Math.PI/180),2)+Math.pow(s.lat-c.lat,2);
-  function search(q,center){const term=q.normalize('NFKC').toLocaleLowerCase().replace(/\s/g,'');return stations.filter(s=>shown(s)&&(!term||(s.name+' '+(s.address||s.area||'')).normalize('NFKC').toLocaleLowerCase().replace(/\s/g,'').includes(term))).sort((a,b)=>distance(a,center)-distance(b,center));}
+  const plainText=text=>text.normalize('NFKC').toLocaleLowerCase().replace(/\s/g,'');
+  // 近い順に並べる。何万か所もあるので、画面に出る先頭の分だけを正しく並べる。
+  function nearFirst(list,center,top=60){
+    const all=list.map(s=>[distance(s,center),s]),order=(a,b)=>a[0]-b[0];if(all.length<=top*2)return all.sort(order).map(item=>item[1]);
+    const limit=Float64Array.from(all,item=>item[0]).sort()[top],head=[],rest=[];for(const item of all)(item[0]<=limit?head:rest).push(item);
+    return head.sort(order).concat(rest).map(item=>item[1]);
+  }
+  function search(q,center){const term=plainText(q);return nearFirst(stations.filter(s=>shown(s)&&(!term||(s.text||(s.text=plainText(s.name+' '+s.address))).includes(term))),center);}
   // 一覧を開いている間は、白い領域を広げて選びやすくする。
   function openList(open){if(!open){++listRevision;clearTimeout(onlineTimer);}  // 閉じた後に、遅れて届いた検索結果で開き直さない
     results.hidden=!open;document.querySelector('.map-app').classList.toggle('list-open',open);listButton.textContent=open?'一覧を閉じる':'近くの貸出場所';listButton.setAttribute('aria-expanded',String(open));}
@@ -109,7 +135,7 @@
   // 一番近い施設を目印として出す。同梱の施設データ（OpenStreetMap）を使う。
   async function landmark(station,node){
     try{
-      const places=(await window.PlaceSearch.load()).places,near=[];
+      const places=await window.PlaceSearch.around(station),near=[];
       for(const place of places){if(Math.abs(place.lat-station.lat)>.003||Math.abs(place.lng-station.lng)>.004)continue;const meters=Math.sqrt(distance(place,station))*111200;if(meters<=200)near.push({place,meters});}
       near.sort((a,b)=>a.meters-b.meters);const names=new Set(),list=near.filter(({place})=>!names.has(place.name)&&names.add(place.name)).slice(0,2);if(!list.length)return;
       const way=place=>['北','北東','東','南東','南','南西','西','北西'][Math.round(Math.atan2((station.lng-place.lng)*Math.cos(station.lat*Math.PI/180),station.lat-place.lat)/(Math.PI/4)+8)%8];
@@ -120,7 +146,7 @@
   const classOf=(company,name)=>models.find(model=>model.company===company&&model.name===name)?.cls;
   // 他社ごとに最寄りの1か所を探す。直線1.5km（徒歩約25分）より遠い時は station を null にする。
   const NEAR_METERS=1500;
-  function nearest(company,point){return Object.keys(brands).filter(key=>key!==company).map(key=>{const found=stations.filter(s=>s.company===key).sort((a,b)=>distance(a,point)-distance(b,point))[0],meters=found?Math.sqrt(distance(found,point))*111200:Infinity;return {company:key,station:meters<=NEAR_METERS?found:null,meters};});}
+  function nearest(company,point){return Object.keys(brands).filter(key=>key!==company).map(key=>{let found=null,best=Infinity;for(const s of stations)if(s.company===key){const far=distance(s,point);if(far<best){best=far;found=s;}}const meters=found?Math.sqrt(distance(found,point))*111200:Infinity;return {company:key,station:meters<=NEAR_METERS?found:null,meters};});}
   let nearby=[];
   function setNearby(list){nearby=list.filter(item=>item.station);schedule();}
   // ルート全体を映す引いた地図では、出発地の印に重なる他社のロゴを出さない（別の会社から出発するように見えるため）。
@@ -129,7 +155,7 @@
     const box=document.createElement('div');box.className='station-popup';
     const brand=document.createElement('small');brand.textContent=brands[station.company].name+' · 貸出ステーション';
     const name=document.createElement('strong');name.textContent=station.name;
-    const address=document.createElement('p');address.className='station-popup-address';address.textContent=station.address?'住所：'+station.address+(station.approx?'（地図の位置は住所から出しためやすです。100mほどずれることがあります）':''):station.area?'所在地：'+station.area+'（番地は公式で確認）':'位置は公式地図の座標です。住所は公式で確認できます。';
+    const address=document.createElement('p');address.className='station-popup-address';address.textContent=station.address?'住所：'+station.address+(station.approx?'（地図の位置は'+(station.approx===2?'町名から出しためやすです。数百mずれることがあります）':'住所から出しためやすです。100mほどずれることがあります）'):''):station.area?'所在地：'+station.area+'（番地は公式で確認）':'位置は公式地図の座標です。住所は公式で確認できます。';
     const mark=document.createElement('p');mark.className='station-popup-mark';mark.hidden=true;if(!station.approx)landmark(station,mark);
     box.append(brand,name,address,mark);
     const cars=document.createElement('div'),carsTitle=document.createElement('p');cars.className='station-popup-cars';carsTitle.textContent=station.models?.length?'ここにある車':'ある車：公式の一覧に掲載がなく未確認です。';cars.append(carsTitle);
@@ -160,37 +186,74 @@
   }
   function render(){
     if(!map||!layer||popupOpen)return;
-    layer.clearLayers();if(!visible){drawNearby();return;}const bounds=map.getBounds().pad(.15),zoom=map.getZoom(),groups=new Map();
-    for(const s of stations){if(focused?.includes(s)||!shown(s)||!bounds.contains([s.lat,s.lng]))continue;const pixel=map.project([s.lat,s.lng],zoom);const cell=zoom>=17?52:zoom>=15?64:96,key=Math.floor(pixel.x/cell)+':'+Math.floor(pixel.y/cell);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(s);}
+    layer.clearLayers();if(!visible){drawNearby();return;}if(!Data.index)return;
+    const bounds=map.getBounds().pad(.15),zoom=map.getZoom(),groups=new Map(),codes=viewCodes(),was=rough;
+    // まだ読み込んでいない地域がある時や、広い範囲を見ている時は、地域ごとの数だけを出す（車種で絞った時は、読み込めた場所を出す）。
+    rough=!carFilter&&(codes.some(code=>!Data.ready(code))||zoom<9&&Data.count(codes)>FEW);if(rough!==was){drawNote();window.refreshMapHint?.();}
+    if(rough){drawCells(bounds,zoom);return;}
+    const south=bounds.getSouth(),north=bounds.getNorth(),west=bounds.getWest(),east=bounds.getEast(),scale=Math.pow(2,zoom),cell=zoom>=17?52:zoom>=15?64:96;
+    for(const s of stations){if(s.lat<south||s.lat>north||s.lng<west||s.lng>east||!shown(s)||focused?.includes(s))continue;const key=Math.floor(s.x*scale/cell)+':'+Math.floor(s.y*scale/cell);if(!groups.has(key))groups.set(key,[]);groups.get(key).push(s);}
     for(const group of groups.values()){
       const first=group[0],single=group.length===1,lat=group.reduce((n,s)=>n+s.lat,0)/group.length,lng=group.reduce((n,s)=>n+s.lng,0)/group.length;
       const types=[...new Set(group.map(s=>s.company))];
-      const icon=single?pinIcon('station-pin',first.company):L.divIcon({className:'station-pin station-cluster '+(types.length===1?types[0]:'mixed'),html:'<b>'+group.length+'</b>',iconSize:[38,38],iconAnchor:[19,19]});
+      const icon=single?pinIcon('station-pin',first.company):countIcon(group.length,types);
       const marker=L.marker([lat,lng],{icon,keyboard:true,title:single?brands[first.company].name+' '+first.name:group.length+'か所の貸出場所',zIndexOffset:single?100:50,bubblingMouseEvents:false}).addTo(layer);
       if(single){marker.on('click',()=>showDetails(popup(first),null,first));}
       else marker.on('click',()=>{if(group.length>10&&zoom<17)map.fitBounds(L.latLngBounds(group.map(s=>[s.lat,s.lng])),{padding:[40,40],maxZoom:17});else showGroup(group);});
     }
   }
+  const countText=n=>n<10000?big(n):(n/10000).toFixed(1)+'万';
+  function countIcon(n,types){const size=n<1000?38:n<10000?48:56;return L.divIcon({className:'station-pin station-cluster '+(types.length===1?types[0]:'mixed'),html:'<b>'+countText(n)+'</b>',iconSize:[size,size],iconAnchor:[size/2,size/2]});}
+  // 地域ごとの数。押すと、その地域が見える所まで近づく。
+  function drawCells(bounds,zoom){
+    const groups=new Map(),on=Object.keys(brands).filter(key=>enabled.has(key));
+    for(const cell of Data.index.cells){const n=on.reduce((sum,key)=>sum+cell.n[key],0);if(!n||!bounds.contains([cell.lat,cell.lng]))continue;const pixel=map.project([cell.lat,cell.lng],zoom),key=Math.floor(pixel.x/76)+':'+Math.floor(pixel.y/76),group=groups.get(key)||{n:0,lat:0,lng:0,cells:[],types:new Set()};group.n+=n;group.lat+=cell.lat*n;group.lng+=cell.lng*n;group.cells.push(cell);for(const type of on)if(cell.n[type])group.types.add(type);groups.set(key,group);}
+    // 丸どうしが重なる時は、大きい方へまとめる。
+    const shownGroups=[];for(const group of [...groups.values()].sort((a,b)=>b.n-a.n)){
+      const at=map.project([group.lat/group.n,group.lng/group.n],zoom),host=shownGroups.find(other=>other.at.distanceTo(at)<50);
+      if(!host){group.at=at;shownGroups.push(group);continue;}
+      host.n+=group.n;host.lat+=group.lat;host.lng+=group.lng;host.cells.push(...group.cells);for(const type of group.types)host.types.add(type);
+    }
+    for(const group of shownGroups){
+      const spot=[group.lat/group.n,group.lng/group.n];
+      L.marker(spot,{icon:countIcon(group.n,[...group.types]),keyboard:true,title:'この辺りの貸出場所 '+big(group.n)+'か所',zIndexOffset:50+Math.min(900,group.n/20),bubblingMouseEvents:false}).addTo(layer).on('click',()=>{
+        const area=L.latLngBounds(group.cells.map(cell=>[cell.lat,cell.lng])).pad(.1),next=Math.max(zoom+2,Math.min(NEAR_ZOOM,map.getBoundsZoom(area)));
+        map.setView(group.cells.length>1&&next<NEAR_ZOOM?area.getCenter():spot,Math.min(next,13));
+      });
+    }
+  }
+  const JAPAN=[[26,127],[45.6,146]];
   async function mount(theMap,callbacks){
     map=theMap;actions=callbacks;{const box=document.createElement('div');box.className='station-map-return';box.hidden=true;const button=document.createElement('button');button.type='button';button.textContent='← 元の地図に戻る';button.onclick=()=>{detail.hidden=true;};box.append(button);document.querySelector('.map-stage')?.append(box);mapReturn=box;}layer=L.layerGroup().addTo(map);focusLayer=L.layerGroup().addTo(map);spotLayer=L.layerGroup().addTo(map);
     const stage=document.querySelector('.map-stage');toolbar=document.createElement('div');toolbar.className='station-filters';toolbar.setAttribute('aria-label','表示するカーシェア会社');
+    retryButton=document.createElement('button');retryButton.type='button';retryButton.className='station-retry';retryButton.hidden=true;retryButton.textContent='貸出場所を読み込めませんでした。もう一度読み込む';retryButton.onclick=()=>{if(failed)fetchArea(failed);};window.addEventListener('online',()=>{if(failed)fetchArea(failed);});stage.append(retryButton);
     visibilityButton=document.createElement('button');visibilityButton.id='stationVisibility';visibilityButton.type='button';visibilityButton.onclick=()=>setVisible(!visible);stage.append(visibilityButton);setVisible(visible);
     for(const [key,brand] of Object.entries(brands)){
       const button=document.createElement('button');button.type='button';button.className=key;button.textContent=brand.name;button.setAttribute('aria-pressed','true');buttons[key]=button;
       button.onclick=()=>{if(enabled.has(key))enabled.delete(key);else enabled.add(key);button.setAttribute('aria-pressed',String(enabled.has(key)));map.closePopup();companiesChanged();};toolbar.append(button);
     }
-    const all=document.createElement('button');all.type='button';all.textContent='北海道全体';all.onclick=()=>{map.closePopup();const visible=stations.filter(shown);if(visible.length)map.fitBounds(L.latLngBounds(visible.map(s=>[s.lat,s.lng])),{paddingTopLeft:[30,65],paddingBottomRight:[30,85]});};toolbar.append(all);stage.before(toolbar);
-    note=document.createElement('div');note.className='station-source-note';note.setAttribute('role','status');note.textContent='北海道の貸出場所を読み込み中…';
+    const all=document.createElement('button');all.type='button';all.textContent='全国';all.setAttribute('aria-label','日本全体を表示');all.onclick=()=>{map.closePopup();map.fitBounds(JAPAN,{padding:[4,4]});};toolbar.append(all);stage.before(toolbar);
+    note=document.createElement('div');note.className='station-source-note';note.setAttribute('role','status');note.textContent='貸出場所を読み込み中…';
     const searchRow=document.createElement('div');searchRow.className='station-local-search';
-    const input=document.createElement('input');input.type='search';input.enterKeyHint='search';input.autocomplete='off';input.placeholder='駅・建物・住所・名前で探す';input.setAttribute('aria-label','北海道の貸出場所を検索');
+    const input=document.createElement('input');input.type='search';input.enterKeyHint='search';input.autocomplete='off';input.placeholder='駅・建物・住所・名前で探す';input.setAttribute('aria-label','全国の貸出場所を検索');
     results=document.createElement('div');results.className='station-local-results';results.hidden=true;
     listButton=document.createElement('button');listButton.type='button';listButton.textContent='近くの貸出場所';
     // 駅・建物・住所で探した時は、その場所へ地図を動かし、近い順に貸出場所を並べる。
     let from=null;const plain=text=>window.PlaceSearch.key(text).replace(/駅$/,'');
     showList=async function(online=false){
       const id=++listRevision,q=query,current=()=>id===listRevision;clearTimeout(onlineTimer);
-      if(!q){from=null;spotLayer.clearLayers();drawList(search('',map.getCenter()),{origin:map.getCenter(),fit:Boolean(carFilter)});return;}
+      if(!q){
+        from=null;spotLayer.clearLayers();const c=map.getCenter(),lost='貸出場所を読み込めませんでした。通信を確認して、もう一度試してください。';
+        // 地図の中心の周りを先に読み、車種で絞って数が足りない時だけ全国を読む。
+        try{
+          if(Data.near(c).some(code=>!Data.ready(code))){drawList([],{origin:c,note:'貸出場所を読み込み中…'});await Data.around(c);if(!current())return;}
+          if(carFilter&&!Data.complete){if(search('',c).length<30){drawList([],{origin:c,note:carFilter+'がある場所を全国から探しています…'});await Data.everything();if(!current())return;}else Data.everything().catch(()=>{});}
+        }catch(e){if(current())drawList([],{origin:c,note:lost});return;}
+        drawList(search('',c),{origin:c,fit:Boolean(carFilter)});return;
+      }
       if(!from){const c=map.getCenter();from={lat:c.lat,lng:c.lng};}
+      // 名前や住所は全国から探す。読み込みに時間がかかる時は、先に場所の検索結果を出す。
+      if(!Data.complete){drawList([],{origin:from,note:'「'+q+'」を探しています…'});const rest=Data.everything().then(()=>true,()=>false),done=await Promise.race([rest,new Promise(resolve=>setTimeout(resolve,2500,null))]);if(!current())return;if(done===null)rest.then(ok=>{if(ok&&current())showList(online);});}
       const named=search(q,from);if(named.length)drawList(named,{origin:from});else drawList([],{origin:from,note:'「'+q+'」を探しています…'});
       if(!window.PlaceSearch){if(!named.length)drawList([],{origin:from});return;}
       let found={places:[],strong:false},failed=false;
@@ -203,9 +266,10 @@
       if(exact||named.length<3)drawAround(places[0],places,named,q);else drawList(named,{origin:from,places,named,q,fit:true});
     };
     // 選んだ場所の周辺。名前がぴったり同じ貸出場所だけは一番上に置く。
-    function drawAround(spot,places,named,q){
+    async function drawAround(spot,places,named,q){
+      if(Data.near(spot).some(code=>!Data.ready(code))){const id=listRevision;try{await Data.around(spot);}catch(e){}if(id!==listRevision)return;}
       const exact=plain(spot.name)===plain(q),first=named.filter(s=>plain(s.name)===plain(q)||!exact&&spot===places[0]),used=new Set(first);
-      const list=first.concat(stations.filter(s=>shown(s)&&!used.has(s)).sort((a,b)=>distance(a,spot)-distance(b,spot)));drawList(list,{origin:spot,spot,places,named,q,fit:true});
+      const list=first.concat(nearFirst(stations.filter(s=>shown(s)&&!used.has(s)),spot));drawList(list,{origin:spot,spot,places,named,q,fit:true});
     }
     function drawList(list,{origin,note='',spot=null,places=[],named=[],q='',fit=false}){
       results.replaceChildren();spotLayer.clearLayers();
@@ -215,7 +279,7 @@
         results.append(row);
       }
       const count=document.createElement('small'),what=carFilter?carFilter+'がある貸出場所':'貸出場所',closest=spot&&list.length?Math.min(...list.slice(0,10).map(s=>Math.sqrt(distance(s,spot))*111.2)):0;
-      count.textContent=note||(!list.length?(carFilter?carFilter+'がある貸出場所は見つかりません。会社の表示や検索の言葉を確認してください。':'該当する貸出場所はありません。会社の表示や検索の言葉を確認してください。'):spot?(closest>3?'「'+spot.name+'」から3km以内に'+what+'はありません。近い順に表示します。':'「'+spot.name+'」に近い'+what+'（近い順）'):(carFilter?what+' ':'該当 ')+list.length+'か所・'+(q?'':'地図の中心に')+'近い順（先頭30件）');results.append(count);
+      count.textContent=note||(!list.length?(carFilter?carFilter+'がある貸出場所は見つかりません。会社の表示や検索の言葉を確認してください。':'該当する貸出場所はありません。会社の表示や検索の言葉を確認してください。'):spot?(closest>3?'「'+spot.name+'」から3km以内に'+what+'はありません。近い順に表示します。':'「'+spot.name+'」に近い'+what+'（近い順）'):(carFilter?what+(q?' '+big(list.length)+'か所・':' 全国'+big(carCount(carFilter))+'か所・'):q?'該当 '+big(list.length)+'か所・':'')+(q?'':'地図の中心に')+'近い順（先頭30件）');results.append(count);
       if(spot){const label=document.createElement('span');label.textContent=spot.name;L.marker([spot.lat,spot.lng],{icon:L.divIcon({className:'search-spot',iconSize:[22,22],iconAnchor:[11,11]}),interactive:false,keyboard:false,zIndexOffset:900}).addTo(spotLayer).bindTooltip(label,{permanent:true,direction:'top',offset:[0,-12],className:'station-focus-label search-spot-label'});}
 for(const s of list.slice(0,30)){
       const button=document.createElement('button'),mark=document.createElement('i'),name=document.createElement('b');button.type='button';mark.className='station-mark brand-pin '+s.company;mark.setAttribute('aria-hidden','true');
@@ -223,7 +287,7 @@ for(const s of list.slice(0,30)){
       button.onclick=()=>{results.querySelector('.picked')?.classList.remove('picked');button.classList.add('picked');showDetails(popup(s),listReturn(),s);};results.append(button);
     }results.scrollTop=0;openList(true);
       if(fit&&list.length){
-        const id=listRevision,near=spot?[...list].sort((a,b)=>distance(a,spot)-distance(b,spot)).slice(0,3):list.slice(0,3).filter(s=>Math.sqrt(distance(s,list[0]))*111.2<3),center=map.getCenter(),points=[...(spot?[spot]:[]),...near];
+        const id=listRevision,near=spot?nearFirst(list,spot).slice(0,3):list.slice(0,3).filter(s=>Math.sqrt(distance(s,list[0]))*111.2<3),center=map.getCenter(),points=[...(spot?[spot]:[]),...near];
         const move=()=>{if(id!==listRevision||results.hidden)return;map.stop();map.invalidateSize({animate:false});
           // 車種だけで絞った時は、今の地図に1か所もない時だけ、一番近い場所まで広げる。
           if(!q){if(list.slice(0,3).some(s=>map.getBounds().contains([s.lat,s.lng])))return;points.splice(0,points.length,center,list[0]);}
@@ -231,6 +295,7 @@ for(const s of list.slice(0,30)){
         requestAnimationFrame(()=>requestAnimationFrame(move));
       }
     }
+    input.addEventListener('focus',()=>{Data.everything().catch(()=>{});window.PlaceSearch?.prepare?.(map.getCenter()).catch(()=>{});});
     input.addEventListener('input',()=>{query=input.value.trim();showList();});input.addEventListener('keydown',event=>{if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229&&query){event.preventDefault();input.blur();showList(true);}});listButton.onclick=()=>{if(!results.hidden){openList(false);return;}window.setJourneySheetExpanded?.(true);showList();};searchRow.append(input,listButton);
     // 車種から探す：選んだ車がある貸出場所だけを、地図と一覧に出す。
     const farText=(s,from)=>{const km=Math.sqrt(distance(s,from))*111.2;return km<1?Math.max(1,Math.round(km*10))*100+'m':km.toFixed(1)+'km';};
@@ -243,8 +308,9 @@ for(const s of list.slice(0,30)){
     const sheet=document.querySelector('.map-sheet');detail=document.createElement('div');detail.className='station-detail';detail.hidden=true;new MutationObserver(()=>document.querySelector('.map-app').classList.toggle('detail-open',!detail.hidden)||unfocus()).observe(detail,{attributes:true,attributeFilter:['hidden']});const handle=sheet.querySelector('.map-sheet-top');if(handle)handle.after(detail,note);else sheet.prepend(detail,note);document.querySelector('.map-search-header').prepend(carRow,searchRow,results);
     // 貸出場所を決めた後に選び直す時は、直前の一覧から続ける。
     document.getElementById('mapStartTab').addEventListener('click',()=>{if(resume){const again=resume;resume=null;again();}});
-    map.on('moveend zoomend',schedule);map.on('popupopen',()=>{popupOpen=true;});map.on('popupclose',()=>{popupOpen=false;schedule();});
-    try{await load();schedule();}catch(error){note.textContent=error.message+' ';const retry=document.createElement('button');retry.type='button';retry.textContent='再試行';retry.onclick=async()=>{try{await load();schedule();}catch(e){note.firstChild.textContent=e.message+' ';}};note.append(retry);}
+    Data.onload(schedule);map.on('moveend zoomend',()=>{schedule();loadView();keepView();});map.on('popupopen',()=>{popupOpen=true;});map.on('popupclose',()=>{popupOpen=false;schedule();});
+    const begin=async()=>{await load();schedule();loadView();};
+    try{await begin();}catch(error){note.textContent=error.message+' ';const retry=document.createElement('button');retry.type='button';retry.textContent='再試行';retry.onclick=async()=>{try{await begin();}catch(e){note.firstChild.textContent=e.message+' ';}};note.append(retry);}
   }
   // スマホの戻るボタン：開いている物を1段だけ閉じる。閉じる物がなければ false。
   function goBack(){
@@ -253,5 +319,5 @@ for(const s of list.slice(0,30)){
     if(results&&!results.hidden){openList(false);return true;}
     return false;
   }
-  window.StationMap={mount,back:goBack,search,setVisible,nearest,setNearby,classOf,openCars:openPicker};
+  window.StationMap={mount,get wide(){return rough;},ready:point=>Data.around(point),back:goBack,search,setVisible,nearest,setNearby,classOf,openCars:openPicker};
 })();

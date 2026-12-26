@@ -85,7 +85,7 @@
     for(const card of mapVehiclePhotos.children)card.setAttribute('aria-pressed',String(card.dataset.value===mapVehicle.value));
     for(const item of advancedFields){item.field.hidden=view!=='compare'&&view!==item.brand;item.select.value=item.source.value;[...item.select.options].forEach((option,index)=>{option.disabled=item.source.options[index]?.disabled||false;});}
     const brands=view==='compare'?['mitsui','times','orix']:[view];
-    mapVehicleNote.textContent=brands.map(brand=>companyNames[brand]+'：'+$(brand+'Class').selectedOptions[0].textContent.split('｜')[0]).join(' ／ ')+(view==='compare'&&quickMode&&vehicle!=='compact'?'。オリックスは別車種の参考料金です。':'');
+    mapVehicleNote.textContent=brands.map(brand=>companyNames[brand]+'：'+$(brand+'Class').selectedOptions[0].textContent.split('｜')[0]).join(' ／ ')+'';
     const start=window.getJourneyStation?.();otherCars.hidden=!start;
     if(mapVehicle.value==='custom')mapVehicleNote.textContent='料金クラスを個別に設定中。'+mapVehicleNote.textContent;
     if(cars)mapVehicleNote.textContent='「'+cars.name+'」にある'+cars.models.length+'車種だけを表示しています（'+cars.checked+'に公式で確認）。';
@@ -293,11 +293,11 @@
       if(best.chosen){miniMap.setZoom(best.zoom,{animate:false});placed.forEach((p,i)=>p.tag(best.chosen[i],best.moves[i],p.w,p.h));}
     });
   }
-  // 他社では、選んだ車と同等のクラスで見積もる。北海道で同等車種を確認できない時は参考料金にする。
+  // 他社では、選んだ車と同じ種類の車のクラスで見積もる。
   function matchingClass(from,to){
     const keys={mitsui:mitsuiVehicle,times:timesVehicle},own=+$(from+'Class').value,preset=quickMode&&presets[keys[from]];
     if(preset&&preset[brandKeys[from]]===own&&preset[brandKeys[to]]!==undefined)return {value:preset[brandKeys[to]],same:true};
-    if(to==='orix')return {value:0,same:own===0};
+    if(to==='orix')return {value:(from==='times'?[0,1,1]:[0,1,1,2,2])[own],same:true};
     return {value:Math.min(own,2),same:own<=2};
   }
   function quoteWithClass(c,brand,cls){
@@ -305,7 +305,7 @@
     return brand==='orix'?orixQuote(c.minutes,c.startMinute,c.distance,cls,$('orixPlan').value,insured):brand==='mitsui'?mitsuiQuote(c.minutes,c.startMinute,c.distance,cls,$('plan').value,insured):timesQuote(c.minutes,c.startMinute,c.distance,cls,insured,'auto');
   }
   window.refreshJourneyQuote=()=>renderQuote();
-  window.setJourneyCompany=(company,point)=>{setView(company);window.StationCars?.set(point?.models?{company,id:point.stationId,name:point.stationName||point.name,models:point.models,checked:point.checked||''}:null,point?.car);syncMapPlans();};
+  window.setJourneyCompany=(company,point)=>{shortcuts.hidden=!(point?.lat>41.3&&point?.lng>139.3);setView(company);window.StationCars?.set(point?.models?{company,id:point.stationId,name:point.stationName||point.name,models:point.models,checked:point.checked||''}:null,point?.car);syncMapPlans();};
   otherCars.addEventListener('click',()=>{$('mapStartTab').click();foldSheet(false);window.StationMap?.openCars?.();});
   window.showJourneyQuote=()=>{
     if(!planner.open)return;quoteRequested=true;renderQuote();if(quoteCardBox.hidden)return;

@@ -1,0 +1,382 @@
+{
+ "m-toyota-yaris-hv": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000342000391M.jpg",
+  "name": "ヤリス",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-toyota-raize": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000214000271M.jpg",
+  "name": "ライズ",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-honda-new2-freed": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000370000418M.jpg",
+  "name": "フリード",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-honda-new-fit-2": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000345000392M.jpg",
+  "name": "フィット",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-suzuki-hustler": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000242000295M.jpg",
+  "name": "ハスラー",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-sendaitoyota-new-aqua": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000287000337M.jpg",
+  "name": "アクア",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-mazda-cx-3": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000352000404M.jpg",
+  "name": "CX-3",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-suzuki-new-spaciagear": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000369000416M.jpg",
+  "name": "スペーシア ギア",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-suzuki-xbee": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000346000390M.jpg",
+  "name": "クロスビー",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-honda-nbox": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000059000029M.jpg",
+  "name": "N-BOX",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-mitsubishi-delicamini": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000344000396M.jpg",
+  "name": "デリカミニ",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-suzuki-fronx": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000366000414M.jpg",
+  "name": "フロンクス",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-suzuki-new2-swift": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000351000405M.jpg",
+  "name": "スイフト",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-daihatsu-movecanbus": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000296000350M.jpg",
+  "name": "ムーヴキャンバス",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-mazda-new-cx-5": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000099000149M.jpg",
+  "name": "CX-5",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-toyota-rav4": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000191000252M.jpg",
+  "name": "RAV4",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-toyota-corolla-crosshv": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000285000335M.jpg",
+  "name": "カローラクロス",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-toyota-new-prius-2": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000348000395M.jpg",
+  "name": "プリウス",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-mazda-mazda3": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000257000318M.jpg",
+  "name": "MAZDA3",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-suzuki-jimny": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000150000222M.jpg",
+  "name": "ジムニー",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-toyota-corolla-touring-hev": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000363000412M.jpg",
+  "name": "カローラツーリング",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-honda-wr-v": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000353000406M.jpg",
+  "name": "WR-V",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-nissan-kicks": {
+  "url": "https://csj-material.s3.ap-northeast-1.amazonaws.com/carimages/000298000389M.jpg",
+  "name": "キックス",
+  "source": "https://www.carshares.jp/station/"
+ },
+ "m-subaru-crosstrek": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000339000379M.jpg",
+  "name": "クロストレック",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-honda-stepwgnair": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000302000348M.jpg",
+  "name": "ステップワゴン",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-subaru-levorg": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000270000320M.jpg",
+  "name": "レヴォーグ",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-subaru-layback": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000347000393M.jpg",
+  "name": "レイバック",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-honda-civic": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000243000332M.jpg",
+  "name": "シビック",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-toyota-noah-hev": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000364000415M.jpg",
+  "name": "ノア",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-honda-zr-v": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000334000398M.jpg",
+  "name": "ZR-V",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-mazda-cx-60": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000330000383M.jpg",
+  "name": "CX-60",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-mitsubishi-eclipse-cross-phev": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000280000327M.jpg",
+  "name": "エクリプス クロス P",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-mazda-cx-60-phev": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000338000378M.jpg",
+  "name": "CX-60 P",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-toyota-gr86": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000289000340M.jpg",
+  "name": "GR86",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-toyota-hiacewagon": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000192000251M.jpg",
+  "name": "ハイエースワゴン",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-mazda-roadster": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000080000041M.jpg",
+  "name": "ロードスター",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-golf": {
+  "url": "https://csj-material.s3.ap-northeast-1.amazonaws.com/carimages/000356000401M.jpg",
+  "name": "Golf",
+  "source": "https://www.carshares.jp/station/"
+ },
+ "m-renegade": {
+  "url": "https://csj-material.s3.ap-northeast-1.amazonaws.com/carimages/000357000400M.jpg",
+  "name": "Renegade",
+  "source": "https://www.carshares.jp/station/"
+ },
+ "m-toyota-bz4x": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000354000403M.jpg",
+  "name": "bZ4X",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-toyota-crowncrossover": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000300000351M.jpg",
+  "name": "クラウンクロスオーバー",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-subaru-new-wrxs4": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000335000384M.jpg",
+  "name": "WRX S4",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-toyota-crownsport-hv": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000350000399M.jpg",
+  "name": "クラウンスポーツ",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-toyota-crownestate": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000368000421M.jpg",
+  "name": "クラウンエステート",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-toyota-landcruiser250": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000358000409M.jpg",
+  "name": "ランドクルーザー250",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "m-toyota-landcruiser300": {
+  "url": "https://s3-ap-northeast-1.amazonaws.com/csj-material/carimages/000355000402M.jpg",
+  "name": "ランドクルーザー300",
+  "source": "https://www.carshares.jp/car/"
+ },
+ "t-aura": {
+  "url": "https://share.timescar.jp/car/images/car_ph_aura.jpg",
+  "name": "オーラ e-POWER",
+  "source": "https://share.timescar.jp/car/"
+ },
+ "t-mazda3": {
+  "url": "https://share.timescar.jp/car/images/car_ph_mazda3.jpg",
+  "name": "MAZDA3",
+  "source": "https://share.timescar.jp/car/"
+ },
+ "t-nv200vanette": {
+  "url": "https://share.timescar.jp/car/images/car_ph_nv200vanette.jpg",
+  "name": "NV200バネット",
+  "source": "https://share.timescar.jp/car/"
+ },
+ "t-sakura": {
+  "url": "https://share.timescar.jp/car/images/car_ph_sakura.jpg",
+  "name": "サクラ",
+  "source": "https://share.timescar.jp/car/"
+ },
+ "t-supercarry": {
+  "url": "https://share.timescar.jp/car/images/car_ph_supercarry.jpg",
+  "name": "スーパーキャリイ",
+  "source": "https://share.timescar.jp/car/"
+ },
+ "t-nv350caravan": {
+  "url": "https://share.timescar.jp/car/images/car_ph_nv350caravan.jpg",
+  "name": "NV350キャラバン",
+  "source": "https://share.timescar.jp/car/"
+ },
+ "t-alphard": {
+  "url": "https://share.timescar.jp/car/images/car_ph_alphard.jpg",
+  "name": "アルファード",
+  "source": "https://share.timescar.jp/car/"
+ },
+ "t-bz4x": {
+  "url": "https://share.timescar.jp/car/images/car_ph_bz4x.jpg",
+  "name": "bZ4X",
+  "source": "https://share.timescar.jp/car/"
+ },
+ "o-n-wgn": {
+  "url": "https://www.orix-carshare.com/wp-content/uploads/2026/03/N-WGN.webp",
+  "name": "N-WGN",
+  "source": "https://www.orix-carshare.com/lineup/"
+ },
+ "o-freed2": {
+  "url": "https://www.orix-carshare.com/wp-content/uploads/2026/06/FREED2.webp",
+  "name": "フリード",
+  "source": "https://www.orix-carshare.com/lineup/"
+ },
+ "o-solio-hv": {
+  "url": "https://www.orix-carshare.com/wp-content/uploads/2026/05/SOLIO_HV.webp",
+  "name": "ソリオ",
+  "source": "https://www.orix-carshare.com/lineup/"
+ },
+ "o-img-model": {
+  "url": "https://www.orix-carshare.com/wp-content/uploads/2026/02/img_model.webp",
+  "name": "N-BOX",
+  "source": "https://www.orix-carshare.com/lineup/"
+ },
+ "o-raize": {
+  "url": "https://www.orix-carshare.com/wp-content/uploads/2026/09/raize.webp",
+  "name": "ライズ",
+  "source": "https://www.orix-carshare.com/lineup/"
+ },
+ "o-yaris-scaled": {
+  "url": "https://www.orix-carshare.com/wp-content/uploads/2026/03/YARIS-scaled.webp",
+  "name": "ヤリス",
+  "source": "https://www.orix-carshare.com/lineup/"
+ },
+ "o-xbee": {
+  "url": "https://www.orix-carshare.com/wp-content/uploads/2026/05/XBEE.webp",
+  "name": "クロスビー",
+  "source": "https://www.orix-carshare.com/lineup/"
+ },
+ "o-mazda2-15c": {
+  "url": "https://www.orix-carshare.com/wp-content/uploads/2026/07/mazda2_15c.webp",
+  "name": "MAZDA2",
+  "source": "https://www.orix-carshare.com/lineup/"
+ },
+ "o-hustler": {
+  "url": "https://www.orix-carshare.com/wp-content/uploads/2026/09/hustler.webp",
+  "name": "ハスラー",
+  "source": "https://www.orix-carshare.com/lineup/"
+ },
+ "o-mitsubishi-dm-t-pr": {
+  "url": "https://www.orix-carshare.com/wp-content/uploads/2026/07/mitsubishi_dm_t-pr.webp",
+  "name": "デリカミニ",
+  "source": "https://www.orix-carshare.com/lineup/"
+ },
+ "o-yariscross": {
+  "url": "https://www.orix-carshare.com/wp-content/uploads/2026/11/yariscross.webp",
+  "name": "ヤリスクロス",
+  "source": "https://www.orix-carshare.com/lineup/"
+ },
+ "o-leaf-scaled-1": {
+  "url": "https://www.orix-carshare.com/wp-content/uploads/2026/05/LEAF-scaled-1.webp",
+  "name": "リーフ",
+  "source": "https://www.orix-carshare.com/lineup/"
+ },
+ "o-sakura-1": {
+  "url": "https://www.orix-carshare.com/wp-content/uploads/2026/05/SAKURA-1.webp",
+  "name": "サクラ",
+  "source": "https://www.orix-carshare.com/lineup/"
+ },
+ "o-vezel-hv": {
+  "url": "https://www.orix-carshare.com/wp-content/uploads/2026/03/VEZEL_HV.webp",
+  "name": "ヴェゼル",
+  "source": "https://www.orix-carshare.com/lineup/"
+ },
+ "o-nissan-serena-b-silver": {
+  "url": "https://www.orix-carshare.com/wp-content/uploads/2026/07/nissan_serena_b-silver.webp",
+  "name": "セレナ",
+  "source": "https://www.orix-carshare.com/lineup/"
+ },
+ "o-mazda-cx-30": {
+  "url": "https://www.orix-carshare.com/wp-content/uploads/2026/07/mazda_cx-30.webp",
+  "name": "CX-30",
+  "source": "https://www.orix-carshare.com/lineup/"
+ },
+ "o-stepwgn5-scaled-1": {
+  "url": "https://www.orix-carshare.com/wp-content/uploads/2026/05/STEPWGN5-scaled-1.webp",
+  "name": "ステップワゴン",
+  "source": "https://www.orix-carshare.com/lineup/"
+ },
+ "o-nissan-x-trail-2wd": {
+  "url": "https://www.orix-carshare.com/wp-content/uploads/2026/07/nissan_x-trail_2wd.webp",
+  "name": "エクストレイル",
+  "source": "https://www.orix-carshare.com/lineup/"
+ },
+ "o-crosstrek": {
+  "url": "https://www.orix-carshare.com/wp-content/uploads/2026/09/crosstrek.webp",
+  "name": "クロストレック",
+  "source": "https://www.orix-carshare.com/lineup/"
+ },
+ "o-crown-crossover": {
+  "url": "https://www.orix-carshare.com/wp-content/uploads/2026/05/CROWN_CROSSOVER.webp",
+  "name": "クラウンクロスオーバー",
+  "source": "https://www.orix-carshare.com/lineup/"
+ },
+ "o-honda-civic-ehev": {
+  "url": "https://www.orix-carshare.com/wp-content/uploads/2026/07/honda_civic_ehev.webp",
+  "name": "シビック",
+  "source": "https://www.orix-carshare.com/lineup/"
+ },
+ "o-elgrand": {
+  "url": "https://www.orix-carshare.com/wp-content/uploads/2026/12/elgrand.webp",
+  "name": "エルグランド",
+  "source": "https://www.orix-carshare.com/lineup/"
+ },
+ "o-crown-sport": {
+  "url": "https://www.orix-carshare.com/wp-content/uploads/2026/03/CROWN_SPORT.webp",
+  "name": "クラウンスポーツ",
+  "source": "https://www.orix-carshare.com/lineup/"
+ }
+}

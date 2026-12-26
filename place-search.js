@@ -1,4 +1,4 @@
-// 目的地検索。同梱した北海道の施設データを端末内で検索し、オンラインの施設・住所検索と合わせる。
+// 目的地検索。同梱した全国の施設データを端末内で検索し、オンラインの施設・住所検索と合わせる。
 (() => {
   'use strict';
   /* ---------- 表記ゆれの吸収 ---------- */
@@ -47,11 +47,13 @@
   /* ---------- 通称とジャンル ---------- */
   const ALIASES = [
     ['札幌駅', '札駅', 'さつえき'], ['新千歳空港', '新千歳', '千歳空港', 'ちとせくうこう', 'CTS'], ['エスコンフィールドHOKKAIDO', 'エスコン', 'エスコンフィールド', 'エスコンフィールド北海道', 'ファイターズ球場', '日ハム球場', 'ボールパーク', 'Fビレッジ', '北海道ボールパーク'],
-    ['札幌ドーム', '札ドーム', 'プレミストドーム', '大和ハウスプレミストドーム'], ['旭山動物園', '旭川動物園', '旭山zoo'], ['円山動物園', '札幌動物園'], ['おたる水族館', '小樽水族館'],
+    ['札幌ドーム', '札ドーム', 'プレミストドーム', '大和ハウスプレミストドーム'], ['旭山動物園', '旭川動物園', '旭山zoo', '旭山', 'あさひやま'], ['円山動物園', '札幌動物園'], ['おたる水族館', '小樽水族館'],
     ['白い恋人パーク', '白恋', '白い恋人'], ['北海道庁旧本庁舎', '赤レンガ庁舎', '赤れんが庁舎', '道庁赤レンガ'], ['札幌市時計台', '時計台'], ['さっぽろテレビ塔', 'テレビ塔', '札幌テレビ塔'], ['青い池', '美瑛の青い池', '白金青い池'],
     ['もいわ山', '藻岩山', '札幌夜景', 'もいわやまロープウェイ'], ['三井アウトレットパーク札幌北広島', '三井アウトレット', 'アウトレット', '北広島アウトレット'], ['千歳アウトレットモール・レラ', 'レラ', '千歳アウトレット'],
     ['函館山', '函館夜景', '函館の夜景'], ['摩周湖', 'ましゅうこ'], ['ファーム富田', 'ラベンダー畑', '富良野ラベンダー'], ['ニッカウヰスキー余市蒸溜所', 'ニッカ', 'ニッカウイスキー', '余市蒸留所'], ['北海道神宮', '円山神社'], ['五稜郭', '五稜郭公園', '五稜郭タワー'],
     ['サッポロビール園', 'ビール園'], ['モエレ沼公園', 'モエレ沼', 'モエレ'], ['国営滝野すずらん丘陵公園', '滝野公園', '滝野すずらん'], ['登別地獄谷', '地獄谷'], ['ルスツリゾート', 'ルスツ', 'ルスツ遊園地'], ['星野リゾートトマム', 'トマム', '雲海テラス'], ['札幌市民交流プラザ', '交流プラザ'], ['北海道大学', '北大', 'ほくだい'], ['ウポポイ', '民族共生象徴空間'], ['札幌医科大学附属病院', '札幌医大', '札医大', '医大病院']
+    , ['東京ディズニーランド', 'ディズニーランド', 'ディズニー', 'TDL', '東京ディズニー'], ['東京ディズニーシー', 'ディズニーシー', 'TDS'], ['ユニバーサル・スタジオ・ジャパン', 'USJ', 'ユニバ', 'ユニバーサル', 'ユニバーサルスタジオ'], ['東京スカイツリー', 'スカイツリー'], ['東京国際空港', '羽田空港', '羽田', 'HND'], ['成田国際空港', '成田空港', '成田', 'NRT'], ['関西国際空港', '関空', '関西空港', 'KIX'], ['大阪国際空港', '伊丹空港', '伊丹', 'ITM'], ['中部国際空港', 'セントレア', '中部空港', '名古屋空港', 'NGO'], ['福岡空港', 'FUK'], ['那覇空港', '沖縄空港', 'OKA'],
+    ['恩賜上野動物園', '上野動物園'], ['沖縄美ら海水族館', '美ら海水族館', 'ちゅらうみ水族館', '美ら海', 'ちゅらうみ'], ['新江ノ島水族館', 'えのすい', '江ノ島水族館'], ['海遊館', '大阪水族館'], ['横浜・八景島シーパラダイス', '八景島', 'シーパラ', '八景島シーパラダイス'], ['鹿苑寺', '金閣寺', '金閣'], ['慈照寺', '銀閣寺', '銀閣'], ['清水寺', 'きよみずでら'], ['伏見稲荷大社', '伏見稲荷', '千本鳥居'], ['厳島神社', '宮島'], ['伊勢神宮', 'お伊勢さん', '伊勢神宮内宮'], ['浅草寺', '雷門'], ['原爆ドーム', '広島平和記念碑'], ['富士急ハイランド', '富士急'], ['長島スパーランド', 'ナガシマスパーランド', 'ナガスパ'], ['ナガシマリゾート', '長島リゾート'], ['ハウステンボス', 'ハウテン'], ['東京ビッグサイト', '東京国際展示場', 'ビッグサイト'], ['幕張メッセ', '幕張'], ['さいたまスーパーアリーナ', 'たまアリ'], ['日本武道館', '武道館'], ['阪神甲子園球場', '甲子園', '甲子園球場'], ['明治神宮野球場', '神宮球場'], ['横浜中華街', '中華街'], ['横浜赤レンガ倉庫', '赤レンガ倉庫', '赤レンガ'], ['江の島', '江ノ島'], ['アドベンチャーワールド', 'アドベンチャー'], ['草津温泉', '草津'], ['箱根湯本', '箱根']
     , ['運転免許試験場', '免許センター', '免許試験場', '運転免許センター']
   ].map(list => list.map(key));
   // チェーン店などの略称
@@ -86,41 +88,76 @@
   const genreOf = word => GENRES.find(genre => genre.words.has(word));
 
   /* ---------- 同梱データ ---------- */
-  let dataPromise, data;
+  // places/index.json … 全国の主な場所（駅・空港・観光地など）と市区町村　　places/000.json〜 … 地域ごとの細かい場所（お店・公園など）
+  // 細かい場所は、地図の近くと、言葉に出てきた地域の分だけを読み込む。
+  const DIR = './places/', VERSION = '56', NEAR_COUNT = 40000, KEEP = 14;
+  let dataPromise, data; const tiles = new Map();
+  async function json(path) { const response = await fetch(path); if (!response.ok) throw Error('施設データを読み込めませんでした。'); return response.json(); }
+  const km = (a, b) => { const x = (a.lng - b.lng) * Math.cos(a.lat * Math.PI / 180), y = a.lat - b.lat; return Math.sqrt(x * x + y * y) * 111.2; };
   function load() {
-    return dataPromise || (dataPromise = fetch('./hokkaido-places.json?v=55').then(r => { if (!r.ok) throw Error('施設データを読み込めませんでした。'); return r.json(); }).then(build).catch(error => { dataPromise = null; throw error; }));
+    return dataPromise || (dataPromise = json(DIR + 'index.json?v=' + VERSION).then(raw => {
+      data = { base: [], places: [], areas: new Map(), maxArea: 12, prefs: raw.prefs, day: raw.checkedAt, aliased: new Set(), tiles: raw.tiles.map(([name, south, west, north, east, count]) => ({ name, count, south: south / 1e5, west: west / 1e5, north: north / 1e5, east: east / 1e5 })) };
+      for (const [full, read, lat, lng] of raw.areas) {
+        const pref = full.slice(0, 2), name = full.slice(2), area = { rank: 9, pref, city: name, lat: lat / 1e5, lng: lng / 1e5, label: name };
+        const ward = name.replace(/^.+?市(?=.+区$)/, ''), short = ward.replace(/[市町村区]$/, ''), shortRead = read.replace(/(し|ちょう|まち|むら|そん|く)$/, '');
+        for (const word of new Set([name, ward, short, name.replace(/[市町村区]$/, ''), read, ward === name ? shortRead : ''].map(key))) addArea(word, area);
+      }
+      raw.capitals.forEach(([lat, lng], i) => { const pref = String(i + 1).padStart(2, '0'), name = raw.prefs[i], area = { rank: 8, pref, city: '', lat: lat / 1e5, lng: lng / 1e5, label: name }; for (const word of new Set([name, name.replace(/[都府県]$/, '')])) addArea(key(word), area); });
+      data.base = build(raw, true); data.places = data.base; return data;
+    }).catch(error => { dataPromise = null; throw error; }));
   }
-  function build(raw) {
+  function addArea(word, area) { if (word.length < 2) return; const list = data.areas.get(word); if (list) list.push(area); else data.areas.set(word, [area]); }
+  // 同じ名前の地域（中央区・府中など）は、大きい地域と近い地域を優先する。
+  function areaOf(word, center) { let best = null, top = -Infinity; for (const area of data.areas.get(word) || []) { const score = area.rank - Math.log2(1 + km(area, center)) * .8; if (score > top) { top = score; best = area; } } return best; }
+  function build(raw, whole) {
+    const cities = raw.cities.map(text => ({ pref: text.slice(0, 2), city: text.slice(2), area: data.prefs[+text.slice(0, 2) - 1] + ' ' + text.slice(2), key: key(data.prefs[+text.slice(0, 2) - 1] + text.slice(2)) }));
     const places = raw.places.map(([name, read, lat, lng, type, city, weight, extra, phone]) => {
-      const place = { name, lat: lat / 1e5, lng: lng / 1e5, tags: raw.types[type], city: raw.cities[city] || '', weight, phone: phone || '' };
+      const place = { name, lat: lat / 1e5, lng: lng / 1e5, tags: raw.types[type], where: cities[city], weight, phone: phone || '' };
       place.key = key(name); place.sound = sound(read || name); place.extra = extra ? extra.split('|').map(sound) : [];
       return place;
     });
-    const byKey = new Map(), areas = new Map();
+    const byKey = new Map();
     for (const place of places) { if (!byKey.has(place.key)) byKey.set(place.key, []); byKey.get(place.key).push(place); }
     for (const [canonical, ...names] of ALIASES) {
-      let hits = byKey.get(canonical) || places.filter(p => p.key.includes(canonical)).slice(0, 2);
-      if (!hits.length) hits = names.map(name => byKey.get(name)).find(Boolean) || [];
+      if (data.aliased.has(canonical)) continue;
+      let hits = byKey.get(canonical) || (canonical.length > 4 || whole ? places.filter(p => p.key.includes(canonical)).slice(0, 2) : []);
+      if (!hits.length) hits = names.filter(name => !canonical.startsWith(name)).map(name => byKey.get(name)).find(Boolean) || []; /* 「幕張メッセ」がない所で、幕張駅を代わりにしない */
+      if (byKey.has(canonical)) data.aliased.add(canonical);
       for (const place of hits) place.alias = (place.alias || []).concat(canonical, names);
     }
-    const addArea = (word, area) => { if (word.length < 2) return; const old = areas.get(word); if (!old || old.rank < area.rank) areas.set(word, area); };
-    for (const [name, read, lat, lng] of raw.areas) {
-      const area = { rank: 9, city: name, lat: lat / 1e5, lng: lng / 1e5, label: name };
-      const short = name.replace(/^札幌市(?=.)/, '').replace(/[市町村区]$/, ''), shortRead = read.replace(/(し|ちょう|まち|むら|く)$/, '');
-      for (const word of [key(name), key(name.replace(/^札幌市(?=.)/, '')), key(short), key(read), key(shortRead)]) addArea(word, area);
-    }
     for (const p of places) {
-      if (/railway=station|railway=halt/.test(p.tags)) { const area = { rank: 5, lat: p.lat, lng: p.lng, radius: 1.5, label: p.name }; addArea(p.key, area); addArea(p.key.replace(/駅$/, ''), area); addArea(p.key.replace(/駅$/, '') + '駅', area); }
-      else if (/place=(suburb|quarter|village|town|island)/.test(p.tags)) { const area = { rank: 6, lat: p.lat, lng: p.lng, radius: 2.5, label: p.name }; addArea(p.key, area); if (p.sound.length > 2) addArea(p.sound, { ...area, rank: 1 }); }
+      if (/railway=station|railway=halt/.test(p.tags)) { const area = { rank: 5, lat: p.lat, lng: p.lng, radius: 1.5, label: p.name }, short = p.key.replace(/駅$/, ''); for (const word of new Set([p.key, short, short + '駅'])) addArea(word, area); }
+      else if (/place=(suburb|quarter|village|town|island)/.test(p.tags)) { const area = { rank: 6, lat: p.lat, lng: p.lng, radius: 2.5, label: p.name }; addArea(p.key, area); if (p.sound.length > 2 && p.sound !== p.key) addArea(p.sound, { ...area, rank: 1 }); }
       else if (/natural=(water|cape)/.test(p.tags) && p.weight >= 3 && p.key.length > 2) addArea(p.key, { rank: 4, lat: p.lat, lng: p.lng, radius: 7, label: p.name });
-      else if (p.weight >= 6 && p.key.length > 2) addArea(p.key, { rank: 3, lat: p.lat, lng: p.lng, radius: 3, label: p.name });
+      else if (p.weight >= 6 && p.key.length > 2 && !/shop=/.test(p.tags)) addArea(p.key, { rank: 3, lat: p.lat, lng: p.lng, radius: 3, label: p.name });
     }
-    data = { places, areas, maxArea: 12 };
+    return places;
+  }
+  // その地点に近い地域のファイルを、近い順に選ぶ。
+  function tilesNear(point, count = NEAR_COUNT, limit = 150) {
+    const far = tile => km(point, { lat: Math.max(tile.south, Math.min(tile.north, point.lat)), lng: Math.max(tile.west, Math.min(tile.east, point.lng)) });
+    const list = data.tiles.map(tile => [far(tile), tile]).filter(item => item[0] <= limit).sort((a, b) => a[0] - b[0]), chosen = [];
+    for (const [, tile] of list) { if (count <= 0) break; chosen.push(tile); count -= tile.count; }
+    return chosen;
+  }
+  function tile(item) {
+    const old = tiles.get(item.name); if (old) { tiles.delete(item.name); tiles.set(item.name, old); return old.job; }
+    const entry = { places: null }; entry.job = json(DIR + item.name + '.json?d=' + data.day).then(raw => { entry.places = build(raw, false); }).catch(() => { tiles.delete(item.name); });
+    tiles.set(item.name, entry); return entry.job;
+  }
+  // 地図の近く（＋言葉に出てきた地域）の場所をそろえる。遅い時は、読めた分だけで先に答える。
+  async function prepare(points, wait = 1500, count = NEAR_COUNT, limit = 150) {
+    await load();
+    const chosen = [...new Set(points.flatMap((point, i) => tilesNear(point, i ? count / 2 : count, limit)))], jobs = Promise.all(chosen.map(tile));
+    await (wait ? Promise.race([jobs, new Promise(resolve => setTimeout(resolve, wait))]) : jobs);
+    data.places = data.base.concat(...chosen.map(item => tiles.get(item.name)?.places || []));
+    for (const name of [...tiles.keys()].slice(0, Math.max(0, tiles.size - Math.max(KEEP, chosen.length)))) if (!chosen.some(item => item.name === name)) tiles.delete(name);
     return data;
   }
+  // 貸出場所のすぐ周りの場所（近くの目印用）
+  async function around(point) { await load(); const chosen = tilesNear(point, Infinity, .4); await Promise.all(chosen.map(tile)); return data.base.concat(...chosen.map(item => tiles.get(item.name)?.places || [])); }
 
   /* ---------- 採点 ---------- */
-  const km = (a, b) => { const x = (a.lng - b.lng) * Math.cos(a.lat * Math.PI / 180), y = a.lat - b.lat; return Math.sqrt(x * x + y * y) * 111.2; };
   const pairs = s => { const set = new Set(); if (s.length < 2) set.add(s); for (let i = 0; i < s.length - 1; i++) set.add(s.slice(i, i + 2)); return set; };
   // 入力の文字の並びが、名前にどれだけ含まれるか（打ち間違い用）。
   function similar(set, text) {
@@ -153,12 +190,21 @@
     const k = key(text), latin = /^[a-z0-9]+$/.test(k) ? k : '';
     return { k, s: latin ? sound(romaji(text)) || k : sound(kana(k)), latin };
   }
-  const inArea = (place, area) => area.city ? place.city === area.city || (area.city === '札幌市' && place.city.startsWith('札幌市')) : km(place, area) <= area.radius;
+  const inArea = (place, area) => area.pref ? place.where.pref === area.pref && (!area.city || place.where.city === area.city || /市$/.test(area.city) && /区$/.test(place.where.city) && place.where.city.startsWith(area.city)) : km(place, area) <= area.radius;
   // 「小樽水族館」「函館のラーメン」などを、地域と探すものに分ける。
-  function splitArea(text) {
+  function splitArea(text, center) {
     const found = [], k = key(text);
-    for (let n = Math.min(data.maxArea, k.length - 1); n >= 2; n--) { const area = data.areas.get(k.slice(0, n)); if (area) { found.push([area, k.slice(n).replace(/^(の|にある|周辺の?|付近の?|近くの?)(?=.)/, '')]); if (found.length > 1) break; } }
+    for (let n = Math.min(data.maxArea, k.length - 1); n >= 2; n--) { const area = areaOf(k.slice(0, n), center); if (area) { found.push([area, k.slice(n).replace(/^(の|にある|周辺の?|付近の?|近くの?)(?=.)/, '')]); if (found.length > 1) break; } }
     return found;
+  }
+  const wordsOf = query => query.normalize('NFKC').trim().split(/[\s、,]+/).filter(Boolean);
+  function readingsOf(query, center) {
+    const readings = [], words = wordsOf(query);
+    if (words.length > 1) for (let i = 0; i < words.length; i++) {
+      const area = areaOf(key(words[i]).replace(/の$/, ''), center); if (area) readings.push([area, words.filter((_, n) => n !== i).join('')]);
+    }
+    for (const part of splitArea(query, center)) if (part[1]) readings.push(part);
+    return readings;
   }
   function genreHits(genre, center, area) {
     const hits = [];
@@ -178,8 +224,8 @@
     // お店は近さを重視し、観光地は名前の一致を重視する。
     const isShop = place => /shop=|amenity=(restaurant|cafe|fast_food|bar|pub|fuel|bank|post_office|pharmacy)/.test(place.tags);
     // 「六花亭」と「六花亭 札幌本店」は同じ店名として扱い、近い順に並べる。
-    const rank = (place, score) => isShop(place) ? (score >= 80 ? Math.max(score, 97) : score) + place.weight * .3 - near(place) : score + place.weight * 2.2 - near(place);
-    const near = place => { const n = Math.log2(1 + km(place, center)); return isShop(place) ? Math.min(30, n * 4) : Math.min(9, n * 1.2); };
+    const rank = (place, score) => isShop(place) ? (score >= 80 ? Math.max(score, 97) : score) + place.weight * .3 - near(place) : score + (score >= 98 && whole.k.length > 2 && !genreOf(whole.k) ? 8 : 0) + place.weight * 2.2 - near(place);
+    const near = place => { const n = Math.log2(1 + km(place, center)); return isShop(place) ? Math.min(30, n * 4) : Math.min(16, n * 1.6); };
     // 電話番号
     const digits = query.normalize('NFKC').replace(/[^\d]/g, '');
     if (digits.length >= 9 && /^[\d\s()+‐-]+$/.test(query.normalize('NFKC'))) for (const place of data.places) if (place.phone && place.phone === digits.replace(/^81/, '0')) add(place, 120);
@@ -188,18 +234,14 @@
     let named = 0;
     for (const place of data.places) { const score = Math.max(textScore(place, whole) * (genre || full ? .6 : 1), full ? textScore(place, full) : 0); named = Math.max(named, score); if (score) add(place, rank(place, score)); }
     // 空白区切り、または地域＋名前・ジャンル
-    const readings = [], words = query.normalize('NFKC').trim().split(/[\s、,]+/).filter(Boolean);
-    if (words.length > 1) for (let i = 0; i < words.length; i++) {
-      const area = data.areas.get(key(words[i]).replace(/の$/, '')); if (area) readings.push([area, words.filter((_, n) => n !== i).join('')]);
-    }
-    for (const part of splitArea(query)) if (part[1]) readings.push(part);
+    const words = wordsOf(query), readings = readingsOf(query, center);
     for (const [area, rest] of readings) {
       const genre = genreOf(key(rest));
-      if (genre) { if (named < 90) label = label || area.label + '周辺の' + genre.label; for (const hit of genreHits(genre, area, area)) add(hit.place, hit.score + 4); }
+      if (genre) { if (named < 90) label = label || area.label + '周辺の' + genre.label; let hits = genreHits(genre, area, area); if (!hits.length) hits = genreHits(genre, area).filter(hit => hit.distance < 25); /* その市区町村にない時は、すぐ近くまで広げる */ for (const hit of hits) add(hit.place, hit.score + 4); }
       const word = makeWord(NICKNAMES.get(key(rest)) || rest); if (word.k.length < 1) continue;
       for (const place of data.places) { if (!inArea(place, area)) continue; const score = textScore(place, word); if (score) add(place, score * .97 + place.weight * 1.6); }
     }
-    if (words.length > 1) { const list = words.map(makeWord); for (const place of data.places) { let sum = 0; for (const word of list) { const n = Math.max(textScore(place, word), place.city && key(place.city).includes(word.k) ? 70 : 0); if (!n) { sum = 0; break; } sum += n; } if (sum) add(place, sum / list.length * .95 + place.weight - near(place)); } }
+    if (words.length > 1) { const list = words.map(makeWord); for (const place of data.places) { let sum = 0; for (const word of list) { const n = Math.max(textScore(place, word), place.where.key.includes(word.k) ? 70 : 0); if (!n) { sum = 0; break; } sum += n; } if (sum) add(place, sum / list.length * .95 + place.weight - near(place)); } }
     // ジャンルだけ：地図の中心から近い順
     if (genre) { label = genre.label + '（近い順）'; for (const hit of genreHits(genre, center)) add(hit.place, 108 - Math.min(60, hit.distance * 1.2) + hit.place.weight * .15); }
     let list = [...scored].sort((a, b) => b[1] - a[1]), strong = list.length > 0 && list[0][1] >= 60;
@@ -215,9 +257,9 @@
       }
       if (fuzzy.length) { fuzzy.sort((x, y) => y[1] - x[1]); if (!list.length) label = 'もしかして'; list = list.concat(fuzzy).sort((x, y) => y[1] - x[1]); }
     }
-    return { places: unique(list.map(([place, score]) => ({ ...result(place), score }))).slice(0, limit), strong, label };
+    return { places: unique(list.map(([place, score]) => ({ ...result(place), score }))).slice(0, limit), strong, label, weak: !genre && !readings.length && named < 62 };
   }
-  const result = place => ({ lat: place.lat, lng: place.lng, name: place.name, area: place.city, kind: (place.tags.split('|')[0].split('=')[1] || ''), type: typeLabel(place.tags) });
+  const result = place => ({ lat: place.lat, lng: place.lng, name: place.name, area: place.where.area, kind: (place.tags.split('|')[0].split('=')[1] || ''), type: typeLabel(place.tags) });
   function typeLabel(tags) { if (/^place=/.test(tags)) return '地名'; if (/tourism=/.test(tags) && /information|artwork/.test(tags)) return ''; const genre = GENRES.find(g => g.tags && g.label !== '観光スポット' && g.label !== '食事・レストラン' && g.tags.test(tags)) || GENRES.find(g => g.tags && g.tags.test(tags)); return genre ? genre.label : ''; }
   function unique(list) {
     const kept = [];
@@ -230,7 +272,7 @@
     const text = query.normalize('NFKC'), m = text.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || text.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || text.match(/[?&](?:q|ll|query|destination)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/i) || text.match(/^\s*\(?(-?\d{2}\.\d+)\s*[,\s、]\s*(\d{3}\.\d+)\)?\s*$/);
     if (!m) return null;
     const lat = +m[1], lng = +m[2];
-    return lat >= 41.2 && lat <= 45.7 && lng >= 139.2 && lng <= 146 ? { lat, lng, name: '指定した座標', area: lat.toFixed(4) + ', ' + lng.toFixed(4), kind: '', type: '', score: 200 } : null;
+    return lat >= 20 && lat <= 46 && lng >= 122 && lng <= 154 ? { lat, lng, name: '指定した座標', area: lat.toFixed(4) + ', ' + lng.toFixed(4), kind: '', type: '', score: 200 } : null;
   }
   const postcode = query => { const m = query.normalize('NFKC').trim().match(/^〒?\s*(\d{3})[-‐–—−ー]?(\d{4})$/); return m ? m[1] + m[2] : ''; };
 
@@ -242,25 +284,28 @@
       let score = textScore(place, word);
       if (!score && tokens.length > 1) { const text = key(item.name + item.area); score = 70 * tokens.filter(t => text.includes(t.k)).length / tokens.length; }
       if (item.address) score = Math.max(score, 85);
-      return { ...item, type: item.type || typeLabel(item.tags || ''), score: Math.max(score, 30) - Math.min(9, Math.log2(1 + km(item, center)) * 1.2) };
+      return { ...item, type: item.type || typeLabel(item.tags || ''), score: Math.max(score, 30) - Math.min(16, Math.log2(1 + km(item, center)) * 1.6) };
     });
     return unique(offline.places.concat(items).sort((a, b) => b.score - a.score)).slice(0, 15);
   }
   const withDistance = (list, center) => list.map(item => ({ ...item, distance: km(item, center) }));
 
-  // 入力中：通信せず端末内だけで検索する。
+  // 入力中：同梱データだけで検索する（近い地域と、言葉に出てきた地域のファイルを必要な時に読む）。
+  async function gather(query, center) { await load(); const far = readingsOf(query, center).map(part => part[0]).filter(area => km(area, center) > 5).slice(0, 2); return prepare([center, ...far]); }
   async function suggest(query, center) {
     const point = coordinates(query); if (point) return { places: withDistance([point], center), label: '', strong: true };
-    await load(); const found = local(query, center, 12); return { ...found, places: withDistance(found.places, center) };
+    await gather(query, center); let found = local(query, center, 12);
+    // 近くに名前の合う場所がない時だけ、もう少し広い範囲まで読んで探し直す
+    if (found.weak && key(query).length > 2) { await prepare([center], 1500, NEAR_COUNT * 2.5, 250); found = local(query, center, 12); } return { ...found, places: withDistance(found.places, center) };
   }
   // 検索ボタン：端末内とオンラインを合わせる。片方が失敗しても、もう片方を表示する。
   async function search(config, query, center, early) {
     const point = coordinates(query); if (point) return { places: withDistance([point], center), label: '', offline: false };
     const code = postcode(query);
-    const [offline, online] = await Promise.all([load().then(() => { let found = local(query, center, 15); if (!found.places.length) { const short = query.replace(/[\d０-９一二三四五六七八九十〇丁目番地号の‐–—−ー-]+$/, ''); for (const text of [short, short.replace(/町$/, '')]) if (!found.places.length && text.length > 1 && text !== query) { found = local(text, center, 15); if (found.places.length) found.label = '「' + text + '」の候補'; } } if (early && found.places.length && !code) early({ ...found, places: withDistance(found.places, center) }); return found; }).catch(() => null), (code ? window.MapServices.postal(config, code) : window.MapServices.search(config, query, center)).catch(() => null)]);
+    const [offline, online] = await Promise.all([gather(query, center).then(() => { let found = local(query, center, 15); if (!found.places.length) { const short = query.replace(/[\d０-９一二三四五六七八九十〇丁目番地号の‐–—−ー-]+$/, ''); for (const text of [short, short.replace(/町$/, '')]) if (!found.places.length && text.length > 1 && text !== query) { found = local(text, center, 15); if (found.places.length) found.label = '「' + text + '」の候補'; } } if (early && found.places.length && !code) early({ ...found, places: withDistance(found.places, center) }); return found; }).catch(() => null), (code ? window.MapServices.postal(config, code) : window.MapServices.search(config, query, center)).catch(() => null)]);
     if (!offline?.places.length && !online) throw Error('検索サービスに接続できませんでした。');
     const base = offline || { places: [], label: '', strong: false }, places = code && online?.length ? online : merge(base, online || [], query, center);
     return { places: withDistance(places, center), label: base.strong || !(online || []).length ? base.label : '', offline: !online };
   }
-  window.PlaceSearch = { load, suggest, search, key, sound, romaji, local };
+  window.PlaceSearch = { load, prepare: center => prepare([center], 0), around, suggest, search, key, sound, romaji, local };
 })();

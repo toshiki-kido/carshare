@@ -20,7 +20,7 @@
 .map-sheet .map-search{margin:0 0 10px;display:flex;gap:8px}.map-sheet .map-search input{min-height:48px;border-radius:13px;background:#f3f6fa;font-size:15px;flex:1;min-width:0}
 .map-sheet .map-search button{min-height:48px;border:0;background:#365d8c;color:#fff;border-radius:12px;padding:8px 16px}
 .map-sheet #mapSearchResults{max-height:220px;overflow:auto}.map-sheet .map-search-result{width:100%;min-height:48px;text-align:left;border:0;border-bottom:1px solid #e5ebf2;background:white;color:#354f70;padding:12px 8px;font-size:13px}
-.map-sheet>.quick{flex-wrap:nowrap;overflow-x:auto;margin:0 0 12px;scrollbar-width:none}.map-sheet>.quick button{white-space:nowrap;min-height:36px;padding:7px 12px}
+.map-sheet>.quick[hidden]{display:none}.map-sheet>.quick{flex-wrap:nowrap;overflow-x:auto;margin:0 0 12px;scrollbar-width:none}.map-sheet>.quick button{white-space:nowrap;min-height:36px;padding:7px 12px}
 .map-sheet-intro{font-size:11px;color:#8290a1;margin:8px 0}.map-sheet .stay-suggestion{margin-top:10px;padding:12px;border-radius:14px}.map-sheet .stay-suggestion label{font-size:12px}
 .map-sheet .row{gap:10px}.map-sheet .field{margin-bottom:8px}.map-sheet .map-primary{min-height:48px;border-radius:14px;font-size:14px;margin:8px 0}
 .map-sheet #mapStatus{font-size:12px;line-height:1.7;padding:8px 0;color:#416184;min-height:24px}.map-sheet #mapRouteSummary{padding:12px;margin:8px 0}.map-sheet .map-metrics{gap:8px}.map-sheet .map-metric{padding:10px}.map-sheet .map-metric strong{font-size:19px}
